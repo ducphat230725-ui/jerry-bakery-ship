@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261221d
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261221f
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -3719,7 +3719,7 @@ function ketQua(r,chon){const tien=r.k==='tien';
     +(r.cu?'<p class="fxGhi">Bạn đã mở bao năm nay rồi, đây là kết quả lần trước.</p>':'')
     +(tien?'<p class="fxGhi">📸 Hãy <b>chụp màn hình</b> này và gửi <b>kế toán trưởng</b> để nhận quà đầu năm nhé.</p>':'')
     +(xemThu?'<p class="fxGhi">Đang xem thử: kết quả này không ghi vào sổ lì xì.</p>':'')
-    +(D.nv.ngaySinh?nut('Xem quẻ đầu năm ›','que'):nut('Đóng','tiep')))}
+    +(nsOk(D.nv.ngaySinh)?nut('Xem quẻ đầu năm ›','que'):nut('Đóng','tiep')))}
 function moBao(i){if(dangMoBao)return;
   if(xemThu){const ds=[50000,20000,10000,0,0,0].sort(()=>Math.random()-.5);return ketQua(ds[i]?{k:'tien',v:ds[i],ds}:{k:'chuc',ds},i)}
   dangMoBao=true;mo('<div style="font-size:60px">🧧</div><h2>Đang mở bao…</h2>',true);
@@ -3730,17 +3730,18 @@ function que(){const b=String(D.nv.ngaySinh||'').split('-').map(Number);if(b.len
   const d=b[2],m=b[1],y=b[0],T=QUE.tuoiAm(d,m,y),q=ngau(QUE.ds[T.chi]),hanh=T.mang.split(' ').pop(),scd=QUE.soChuDao(d,m,y),ncn=QUE.namCaNhan(d,m,2027);
   mo('<div class="que"><h3>'+E(q.ten)+'</h3><p style="text-align:center;margin:0 0 8px"><b>'+E(T.can+' '+T.chi)+' ('+T.nam+') · mệnh '+E(T.mang)+'</b>'+(T.truocTet?'<br><span style="font-size:12px;color:#7A6250">Sinh trước Tết nên tính tuổi năm '+T.nam+'</span>':'')+'</p><p>'+E(QUE.gioi[T.chi])+' '+E(QUE.hanh[hanh])+'</p><p><b>Công việc:</b> '+E(q.cv)+'</p><p><b>Tình cảm:</b> '+E(q.tc)+'</p><p style="margin:0"><b>Gia đình:</b> '+E(q.gd)+'</p><div class="so"><b>Thần số học</b><br>Số chủ đạo của bạn: <b>'+(scd===22?'22/4':scd)+'</b>. '+E(QUE.scd[scd].replace(/^Số [0-9/]+: /,''))+'<br>'+E(QUE.ncn[ncn])+'</div></div><p class="que-note">Quẻ chỉ để vui đầu năm.</p>'+nut('Nhận quẻ, bắt đầu năm mới ✨','tiep'))}
 /* ---- bắt buộc ngày sinh + SĐT ---- */
-function canHS(){const n=D.nv||{};return VAI.indexOf(n.vaiTro)>=0&&(!n.ngaySinh||!n.sdt)&&doc('jship_hsxong')!==String(n.ma)}
+function nsOk(x){if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return false;const y=+x.slice(0,4);return y>=1950&&y<=+D.homNay.slice(0,4)-15}
+function canHS(){const n=D.nv||{};return VAI.indexOf(n.vaiTro)>=0&&(!nsOk(n.ngaySinh)||!n.sdt)&&doc('jship_hsxong')!==String(n.ma)}
 function moHS(){const n=D.nv,max=(+D.homNay.slice(0,4)-15)+'-12-31';
   mo('<div style="font-size:44px">🎂</div><h2>Cho Jerry biết thêm về bạn</h2><p>Điền <b>ngày sinh</b> và <b>số điện thoại</b> để Jerry chúc mừng sinh nhật và liên lạc khi cần. Chỉ điền một lần, muốn sửa sau này thì báo kế toán.</p>'
-    +'<div class="fxForm">'+(n.ngaySinh?'':'<label>Ngày sinh<input id="hsNs" type="date" min="1950-01-01" max="'+max+'"></label>')
+    +'<div class="fxForm">'+(nsOk(n.ngaySinh)?'':'<label>Ngày sinh<input id="hsNs" type="date" min="1950-01-01" max="'+max+'"></label>')
     +(n.sdt?'':'<label>Số điện thoại<input id="hsSdt" type="tel" inputmode="numeric" maxlength="11" placeholder="VD: 0912345678"></label>')
     +'<p id="hsLoi" class="fxLoi" role="alert"></p></div>'+nut('Lưu','hs'))}
-function guiHS(){const ns=n=>document.getElementById(n),n=D.nv,v1=ns('hsNs')?ns('hsNs').value:n.ngaySinh,v2=ns('hsSdt')?ns('hsSdt').value.replace(/\D/g,''):n.sdt,loi=t=>{ns('hsLoi').textContent=t};
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v1||''))return loi('Chọn ngày sinh.');
-  if(!/^0\d{9}$/.test(v2||''))return loi('Số điện thoại cần đủ 10 số, bắt đầu bằng 0.');
+function guiHS(){const ns=n=>document.getElementById(n),n=D.nv,v1=ns('hsNs')?ns('hsNs').value:'',v2=ns('hsSdt')?ns('hsSdt').value.replace(/\D/g,''):'',loi=t=>{ns('hsLoi').textContent=t};
+  if(ns('hsNs')&&!/^\d{4}-\d{2}-\d{2}$/.test(v1))return loi('Chọn ngày sinh.');
+  if(ns('hsSdt')&&!/^0\d{9}$/.test(v2))return loi('Số điện thoại cần đủ 10 số, bắt đầu bằng 0.');
   const b=document.querySelector('#fxChuc [data-fx="hs"]');b.disabled=true;b.textContent='Đang lưu…';
-  google.script.run.withSuccessHandler(()=>{n.ngaySinh=v1;n.sdt=v2;luu('jship_hsxong',String(n.ma));try{luuD()}catch(e){}baoNhanh('✓ Đã lưu ngày sinh và số điện thoại');dong();batDau()})
+  google.script.run.withSuccessHandler(()=>{if(v1)n.ngaySinh=v1;if(v2)n.sdt=v2;luu('jship_hsxong',String(n.ma));try{luuD()}catch(e){}baoNhanh('✓ Đã lưu ngày sinh và số điện thoại');dong();batDau()})
     .withFailureHandler(e=>{b.disabled=false;b.textContent='Lưu';loi(loiGon(e))})
     .hsDienLanDau(doc('jship_token'),v1,v2)}
 /* ---- tự mở khi vào app ---- */
@@ -3750,7 +3751,7 @@ function batDau(){
   if(canHS())return moHS();
   xemThu=false;donCu();
   const h=D.homNay,y=+h.slice(0,4),m=+h.slice(5,7),d=+h.slice(8),ds=[],da=k=>doc(khoa(k));
-  if(D.nv.ngaySinh&&D.nv.ngaySinh.slice(5)===h.slice(5)&&!da('sn'))ds.push(()=>{luu(khoa('sn'),'1');sn()});
+  if(nsOk(D.nv.ngaySinh)&&D.nv.ngaySinh.slice(5)===h.slice(5)&&!da('sn'))ds.push(()=>{luu(khoa('sn'),'1');sn()});
   /* Tết âm lịch: hiện 1 lần/năm, vào lần mở app đầu tiên từ mùng 1 đến rằm tháng Giêng.
      Các dịp khác: chỉ đúng ngày, qua ngày là thôi. */
   const iso=a=>a[2]+'-'+String(a[1]).padStart(2,'0')+'-'+String(a[0]).padStart(2,'0'),t1=AL.toSolar(1,1,y,0),t15=AL.toSolar(15,1,y,0);
