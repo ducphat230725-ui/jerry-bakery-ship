@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -221,18 +221,19 @@ a{color:#8A4B10;cursor:pointer}
 /* Khung như vỏ app cũ: trên cùng dải kem cho giờ/pin, dưới cùng dải nâu, app nằm gọn ở giữa */
 @media (display-mode: standalone){
   html{background:#3E2216}
-  body{background:transparent!important;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  body{background:transparent!important}
   body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#F6EBDD;z-index:1000;pointer-events:none}
-  .app{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
-  .khung{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+  /* bám cạnh trên/dưới (không đo chiều cao) → iPhone mở ra là đúng cỡ, không phải vuốt */
+  .app,.khung{position:fixed!important;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);height:auto!important;min-height:0!important;margin:0 auto}
+  .khung{overflow-y:auto;-webkit-overflow-scrolling:touch}
 }
 /* Bấm nhanh không bị phóng to màn hình (iPhone) */
 button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 .thuBang{position:fixed;left:0;right:0;top:0;z-index:950;background:#F2C14E;color:#2B1A10;font:700 11.5px 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:3px 6px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
-<script src="cauhinh.js?v=20261221h"></script>
-<script src="ketnoi.js?v=20261221h"></script>
+<script src="cauhinh.js?v=20261222a"></script>
+<script src="ketnoi.js?v=20261222a"></script>
 </head><body>
 
 
@@ -388,5 +389,6 @@ var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(do
 setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
 window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-<script src="app.js?v=20261221h"></script>
+<script src="app.js?v=20261222a"></script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body></html>
