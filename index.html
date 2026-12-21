@@ -224,9 +224,9 @@ a{color:#8A4B10;cursor:pointer}
   body{background:transparent!important}
   body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#F6EBDD;z-index:1000;pointer-events:none}
   /* bám cạnh trên/dưới (không đo chiều cao) → iPhone mở ra là đúng cỡ, không phải vuốt */
-  .app,.khung{position:fixed!important;left:0;right:0;top:env(safe-area-inset-top);bottom:0;height:auto!important;min-height:0!important;margin:0 auto}
-  /* dải nâu dưới cùng: đúng 6px, không phụ thuộc máy */
-  .app{box-sizing:border-box;border-bottom:6px solid #3E2216}
+  /* iPhone lúc mới mở báo sai chiều cao màn hình (phải vuốt mới đúng) → lấy chiều cao thật của màn hình (--manH, đặt bằng JS).
+     Dải nâu dưới = vùng thanh vuốt của iPhone + 6px, giống lúc đã vuốt. */
+  .app,.khung{position:fixed!important;left:0;right:0;top:env(safe-area-inset-top);bottom:auto!important;height:calc(var(--manH,100vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 6px)!important;min-height:0!important;margin:0 auto}
   .khung{overflow-y:auto;-webkit-overflow-scrolling:touch}
 }
 /* Bấm nhanh không bị phóng to màn hình (iPhone) */
@@ -234,8 +234,9 @@ button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 .thuBang{position:fixed;left:0;right:0;top:0;z-index:950;background:#F2C14E;color:#2B1A10;font:700 11.5px 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:3px 6px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
-<script src="cauhinh.js?v=20261222c"></script>
-<script src="ketnoi.js?v=20261222c"></script>
+<script>(function(){function d(){var st=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!st||window.innerWidth>window.innerHeight)return;document.documentElement.style.setProperty('--manH',Math.max(screen.height,window.innerHeight)+'px')}d();addEventListener('resize',d);addEventListener('orientationchange',function(){setTimeout(d,300)})})()</script>
+<script src="cauhinh.js?v=20261222d"></script>
+<script src="ketnoi.js?v=20261222d"></script>
 </head><body>
 
 
@@ -391,6 +392,6 @@ var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(do
 setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
 window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-<script src="app.js?v=20261222c"></script>
+<script src="app.js?v=20261222d"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body></html>
