@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jerry Ship</title>
 <meta name="theme-color" content="#3E2216">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,6 +45,7 @@ a{color:#8A4B10;cursor:pointer}
 .key:active{background:#EFE0CC}
 .nut{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;border-radius:14px;border:0;background:#3E2216;color:#FBF3E8;font:700 15px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer}
 .nut:disabled{opacity:.6}
+.loi:empty{min-height:0}
 .loi{min-height:18px;margin:-6px 0 0;text-align:center;font-size:13px;font-weight:600;color:#B3261E}
 .ghi{margin:0;text-align:center;font-size:12px;color:#7A6250}
 /* ---- App ---- */
@@ -217,11 +218,21 @@ a{color:#8A4B10;cursor:pointer}
 .bk:not(.chon) .bkSau{background:#F4EEE6;border-color:#DDD0C0;color:#7A6250}
 .bk.chon .bkSau{background:#C8102E;color:#FFE08A;border:2px solid #F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.45)}
 @keyframes latBao{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+/* Khung như vỏ app cũ: trên cùng dải kem cho giờ/pin, dưới cùng dải nâu, app nằm gọn ở giữa */
+@media (display-mode: standalone){
+  html{background:#3E2216}
+  body{background:transparent!important;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#F6EBDD;z-index:1000;pointer-events:none}
+  .app{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+  .khung{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+}
+/* Bấm nhanh không bị phóng to màn hình (iPhone) */
+button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 .thuBang{position:fixed;left:0;right:0;top:0;z-index:950;background:#F2C14E;color:#2B1A10;font:700 11.5px 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:3px 6px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
-<script src="cauhinh.js?v=20261221f"></script>
-<script src="ketnoi.js?v=20261221f"></script>
+<script src="cauhinh.js?v=20261221h"></script>
+<script src="ketnoi.js?v=20261221h"></script>
 </head><body>
 
 
@@ -247,8 +258,7 @@ a{color:#8A4B10;cursor:pointer}
     </div>
     <div class="phim" id="phim"></div>
     <button id="nutDN" class="nut" onclick="dangNhap()">Đăng nhập</button>
-    <p id="loi" class="loi"></p>
-    <p class="ghi">Quên mật khẩu? Nhờ kế toán đặt lại. Đổi mật khẩu ở mục Tôi.</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:-10px"><p id="loi" class="loi" style="margin:0"></p><p class="ghi" style="line-height:1.55">Quên mật khẩu? Nhờ kế toán đặt lại.<br>Đổi mật khẩu ở mục Tôi.</p></div>
   </div>
 </div>
 
@@ -378,5 +388,5 @@ var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(do
 setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
 window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-<script src="app.js?v=20261221f"></script>
+<script src="app.js?v=20261221h"></script>
 </body></html>
