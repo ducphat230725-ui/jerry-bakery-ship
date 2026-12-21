@@ -4,5 +4,5 @@
    - thu : dự án Apps Script của bản THỬ NGHIỆM. Mở app với đuôi ?thu để dùng bản này. */
 window.JSHIP_CAUHINH = {
   that: 'DAN_LINK_EXEC_BAN_THAT_VAO_DAY',
-  thu: 'DAN_LINK_EXEC_BAN_THU_NGHIEM_VAO_DAY'
+  thu: 'https://script.google.com/macros/s/AKfycbziBaRZuhYShZqc0gBk20tZR_f7P3FsvQTuLfyaWOzIRDLzxj1Ul9I1Sh22VxDyywaQ/exec'
 };
