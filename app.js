@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261222a
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261222b
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -2481,7 +2481,7 @@ function guiSua(){const muc=$('suaMuc').value,v=$('suaVal').value.trim();
   guiToi('baoSuaHoSo',[muc,v],()=>{formSua=false;baoNhanh('Đã báo kế toán')})}
 
 /* ================= KHỞI ĐỘNG ================= */
-layKhoVo(()=>{chonNhom(nhomDN);if(doc('jship_token')) taiTrangChu(); else hienMan('manDangNhap');});
+setTimeout(()=>layKhoVo(()=>{chonNhom(nhomDN);if(doc('jship_token')) taiTrangChu(); else hienMan('manDangNhap');}),0);
 /* ================= APP LÃNH ĐẠO ================= */
 /* ===== LỊCH CA: đăng ký ca · xếp ca · đổi ca · so sánh với chấm công ===== */
 const LC=(()=>{
