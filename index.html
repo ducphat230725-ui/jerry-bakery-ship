@@ -1,52 +1,382 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<title>Jerry Ship</title>
+<html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Ship</title>
 <meta name="theme-color" content="#3E2216">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jerry Ship">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#3E2216;overflow:hidden}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6EBDD;padding-top:env(safe-area-inset-top);box-sizing:border-box}
-  #cho{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#3E2216;color:#FBF3E8;font:600 15px system-ui,sans-serif;transition:opacity .4s}
-  #cho img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-  #cho a{display:none;color:#F2C14E;text-decoration:underline}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#F6EBDD;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10}
+button{font-family:inherit}
+a{color:#8A4B10;cursor:pointer}
+.an{display:none!important}
+/* ---- Đăng nhập ---- */
+.khung{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#F6EBDD}
+.dau{background:#3E2216;color:#FBF3E8;padding:48px 24px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;border-radius:0 0 28px 28px}
+.logo{width:64px;height:64px;border-radius:18px;background:#FBF3E8;color:#3E2216;display:flex;align-items:center;justify-content:center}
+.than{flex:1;padding:24px;display:flex;flex-direction:column;gap:18px}
+.nhan{font-size:13px;font-weight:600}
+.o-ma{width:100%;min-height:48px;border-radius:12px;border:1px solid #D9C4A8;background:#FFFBF5;padding:0 14px;font:600 16px 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10;text-transform:uppercase}
+.o-ma:focus{outline:2px solid #8A4B10;border-color:transparent}
+.cham{display:flex;gap:14px}
+.vai3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vai{min-height:84px;border-radius:14px;border:1.5px solid #E8D9C5;background:#FFFBF5;color:#3E2216;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;font:700 12.5px/1.25 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;cursor:pointer}
+.vai svg{width:26px;height:26px;box-sizing:content-box;padding:7px;border-radius:50%;transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-radius .25s,background .2s}
+.vai[aria-pressed="true"]{background:#3E2216;border-color:#3E2216;color:#FBF3E8}
+.vai[aria-pressed="true"] svg{color:#2B1A10;background:#F2C14E;border-radius:12px;transform:rotate(-10deg);animation:lacVai .5s ease}
+@keyframes lacVai{0%{transform:rotate(0)}40%{transform:rotate(-16deg) scale(1.08)}70%{transform:rotate(-6deg)}100%{transform:rotate(-10deg)}}
+.cham span{width:16px;height:16px;border-radius:50%;border:2px solid #B8A089}
+.cham span.day{background:#3E2216;border-color:#3E2216}
+.cham.rung{animation:rung .35s}
+@keyframes rung{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.phim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.key{min-height:56px;border-radius:14px;border:1px solid #E8D9C5;background:#FFFBF5;font:600 22px 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10;cursor:pointer}
+.key:active{background:#EFE0CC}
+.nut{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;border-radius:14px;border:0;background:#3E2216;color:#FBF3E8;font:700 15px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer}
+.nut:disabled{opacity:.6}
+.loi{min-height:18px;margin:-6px 0 0;text-align:center;font-size:13px;font-weight:600;color:#B3261E}
+.ghi{margin:0;text-align:center;font-size:12px;color:#7A6250}
+/* ---- App ---- */
+.app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#F6EBDD;overflow:hidden;position:relative}
+.nav{display:flex;background:#FFFBF5;border-top:1px solid #E8D9C5;padding-bottom:10px}
+.nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;font-size:11px;font-weight:500;color:#7A6250;text-decoration:none;min-height:44px}
+.nav a.on{color:#3E2216;font-weight:700}
+.card{background:#FFFBF5;border:1px solid #E8D9C5;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tile{background:#FFFBF5;border:1px solid #E8D9C5;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.lbl{font-size:12px;color:#7A6250}
+.big{font-size:23px;font-weight:700;line-height:1.2}
+.sub{font-size:11px;color:#7A6250}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;width:fit-content}
+.rw{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.btn{display:flex;justify-content:center;align-items:center;min-height:46px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+.bp{background:#3E2216;color:#FBF3E8;border:0}
+.bs{background:#FFFBF5;color:#3E2216;border:1.5px solid #3E2216}
+.h2{margin:0;font-size:15px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;box-sizing:border-box;display:inline-block}
+.gio{background:#F9F1E6;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.ngay{min-height:62px;border-radius:12px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer}
+.mui{width:28px;height:62px;border:0;background:transparent;color:#FBF3E8;font-size:22px;cursor:pointer;padding:0}
+.mui:disabled{opacity:.25;cursor:default}
+.dai{flex:1;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.dai::-webkit-scrollbar{display:none}
+.dai>*{flex:0 0 calc((100% - 24px)/7);scroll-snap-align:none}
+.dai>.t2{scroll-snap-align:start;scroll-snap-stop:always}
+.o-gio{position:relative;min-width:0;height:54px;box-sizing:border-box;border-radius:12px;border:1px solid #D9C4A8;background:#FFFBF5;display:flex;align-items:center;padding:0 36px 0 16px}
+.o-gio:focus-within{border-color:#3E2216;box-shadow:0 0 0 2px rgba(62,34,22,.15)}
+.o-gio svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#3E2216}
+/* Chữ giờ do app tự vẽ → giống nhau trên mọi máy; ô chọn giờ gốc trong suốt phủ lên trên để bấm */
+.tb-n{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #3E2216;background:#FFFBF5;color:#3E2216;font:700 13.5px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer}
+.tb-n1{background:#3E2216;color:#FBF3E8}
+.gio-hien{font:700 22px/1 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.gio-hien.trong{color:#B9A58F}
+.fld-an{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;background:transparent}
+.fld-an::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}
+.bg{background:#1F6B3F;color:#fff;border:0}.br{background:#FFFBF5;color:#A3231A;border:1.5px solid #E5A79F}.sm{min-height:36px;padding:0 10px;border-radius:9px;font-size:12px}
+.o-txt{min-height:40px;border-radius:10px;border:1px solid #D9C4A8;background:#FFFFFF;padding:0 10px;font:400 13px 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10;width:100%}
+.sec{font-size:12px;font-weight:700;color:#5C3A22}
+.chk2{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px;font-weight:500;cursor:pointer}
+.chk2 input{width:20px;height:20px;accent-color:#3E2216;margin:0;flex-shrink:0}
+.mui2{width:28px;height:46px;border:0;background:transparent;color:#3E2216;font-size:20px;cursor:pointer;padding:0}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#2B1A10;color:#FBF3E8;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.45;z-index:60}
+.toast.hien{opacity:.95}
+@media (pointer:coarse){input,textarea,select{font-size:16px!important}#mkCu,#mkMoi,#mkLai{font-size:20px!important}input[type=number][aria-label^="Km"]{font-size:18px!important}}
+
+.fx{position:fixed;inset:0;z-index:70;background:rgba(30,18,10,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+.fxc{position:relative;z-index:2;background:#FFFDF9;border-radius:24px;padding:22px 18px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.fxc h2{margin:6px 0 6px;font-size:21px}
+.fxc p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#4A3426}
+.fw{position:absolute;width:6px;height:6px;border-radius:50%;z-index:1;animation:boom 1.6s ease-out infinite}
+@keyframes boom{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+.bao{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.bao button{border:0;background:none;padding:0;transition:transform .2s}
+.bao button:hover{transform:translateY(-3px) rotate(-3deg)}
+.que{background:#FFF4E2;border:1px solid #F2D4A4;border-radius:16px;padding:14px;text-align:left;font-size:13.5px;line-height:1.55}
+.que h3{margin:0 0 6px;color:#B3261E;font-size:16px;text-align:center}
+.que b{color:#7A3A10}
+.fxs{display:block;max-width:300px;margin:0 auto;overflow:visible}
+.fxs [class]{transform-box:fill-box}
+.fxs .tang{animation:roi .6s cubic-bezier(.3,1.4,.5,1) both;transform-origin:center bottom}
+.fxs .t1{animation-delay:.1s}.fxs .t2{animation-delay:.6s}.fxs .t3{animation-delay:1.1s}.fxs .t4{animation-delay:1.6s}
+@keyframes roi{0%{transform:translateY(-160px);opacity:0}100%{transform:none;opacity:1}}
+.fxs .lua{transform-origin:center bottom;animation:lua .35s ease-in-out infinite alternate}
+@keyframes lua{0%{transform:scale(1,1) rotate(-4deg)}100%{transform:scale(.85,1.2) rotate(5deg)}}
+.fxs .truot{animation:truot 1.4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes truot{0%{transform:translateX(-340px)}100%{transform:none}}
+.fxs .sao{animation:nhay 1s ease-in-out infinite alternate}
+@keyframes nhay{0%{opacity:.2}100%{opacity:1}}
+.fxs .bung-nguoi{animation:bung 4.5s ease-in-out both}
+@keyframes bung{0%{transform:translateX(-260px)}35%,60%{transform:none}100%{transform:translateX(330px)}}
+.fxs .bung-banh{animation:bungb 4.5s ease-in-out both}
+@keyframes bungb{0%{transform:translate(-260px,-20px)}35%{transform:translate(0,-20px)}48%,100%{transform:none}}
+.fxs .chan{animation:buoc .3s ease-in-out infinite alternate}
+@keyframes buoc{0%{transform:translateY(0)}100%{transform:translateY(-3px)}}
+.fxs .nay{animation:nay .7s cubic-bezier(.3,1.6,.5,1) both;transform-origin:center}
+.fxs .n0{animation-delay:.1s}.fxs .n1{animation-delay:.35s}.fxs .n2{animation-delay:.6s}.fxs .n3{animation-delay:.85s}
+@keyframes nay{0%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+.fxs .kim-phut{transform-origin:50% 100%;transform-box:fill-box;animation:kp 2.2s ease-out both}
+.fxs .kim-gio{transform-origin:50% 100%;transform-box:fill-box;animation:kg 2.2s ease-out both}
+@keyframes kp{0%{transform:rotate(-300deg)}100%{transform:rotate(0)}}
+@keyframes kg{0%{transform:rotate(-30deg)}100%{transform:rotate(0)}}
+.fxs .no{transform-box:view-box;animation:nay .8s cubic-bezier(.3,1.5,.5,1) both}
+.fxs .h1{animation-delay:.25s}.fxs .h2{animation-delay:.5s}.fxs .h3{animation-delay:.75s}.fxs .h4{animation-delay:1s}
+.fxs .moc{transform-box:view-box;animation:moc 1s ease-out both}
+.fxs .m1{animation-delay:.25s}.fxs .m2{animation-delay:.5s}.fxs .m3{animation-delay:.75s}
+@keyframes moc{0%{transform:scaleY(0)}100%{transform:none}}
+.fxs .co{transform-origin:left center;animation:co 1.1s ease-in-out infinite alternate}
+@keyframes co{0%{transform:skewY(-4deg) scaleX(1)}100%{transform:skewY(4deg) scaleX(.94)}}
+.fxs .dibo{animation:truot 1.6s ease-out both}
+.fxs .quay{transform-box:view-box;animation:quay 4s linear infinite}.fxs .q2{animation-direction:reverse;animation-duration:2.7s}
+@keyframes quay{to{transform:rotate(360deg)}}
+.fxs .giotay{transform-origin:13px -42px;transform-box:view-box;animation:vay .6s ease-in-out infinite alternate}
+@keyframes vay{0%{transform:rotate(-10deg)}100%{transform:rotate(12deg)}}
+.fxs .bay{animation:bay 2.4s ease-out both}.fxs .b1{animation-delay:.3s}.fxs .b2{animation-delay:.6s}.fxs .b3{animation-delay:.9s}
+@keyframes bay{0%{transform:translateY(220px)}70%{transform:translateY(-8px)}100%{transform:none}}
+.fxs .dieu{animation:dieu 2s ease-in-out infinite alternate}
+@keyframes dieu{0%{transform:translate(0,0) rotate(-6deg)}100%{transform:translate(8px,-10px) rotate(6deg)}}
+.fxs .mo{transform-box:view-box;animation:mo 1.4s ease-in-out both}
+@keyframes mo{0%{transform:scaleX(1)}100%{transform:scaleX(-1)}}
+.fxs .but{animation:dieu 1.2s ease-in-out infinite alternate}
+.fxs .nhay{animation:nhay .6s ease-in-out infinite alternate}.fxs .d1,.fxs .d3,.fxs .d5{animation-delay:.3s}
+.fxs .tuyet{animation:tuyet 5s linear infinite}
+@keyframes tuyet{0%{transform:translateY(0)}100%{transform:translateY(240px)}}
+.fxs .nhun{animation:nay .9s cubic-bezier(.3,1.5,.5,1) both;transform-origin:center bottom}
+.fxs .chay{animation:chay 2.2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes chay{0%{transform:translateX(-360px)}100%{transform:none}}
+.fxs .hoa{animation:nhay 1.2s ease-in-out infinite alternate}
+.fxs .khoi{animation:khoi 2s ease-in-out infinite}
+@keyframes khoi{0%{transform:translateY(8px);opacity:0}50%{opacity:.9}100%{transform:translateY(-14px);opacity:0}}
+.fxs .gat{transform-box:view-box;animation:gat 1.4s ease-in-out infinite alternate}.fxs .g1,.fxs .g3{animation-delay:.5s}
+@keyframes gat{0%{transform:rotate(-2deg)}100%{transform:rotate(3deg)}}
+.fx{background:rgba(25,14,8,.6);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.fxc.trong{background:none;box-shadow:none;color:#fff;padding:0}
+.fxc.trong p,.fxc.trong h2{color:#FFF6E8}
+.thoai{position:relative;background:#fff;color:#2B1A10;border-radius:18px;padding:12px 14px;font-weight:700;font-size:16px;line-height:1.4;margin:8px auto 14px;max-width:300px;border:3px solid #2B1A10;animation:nay .5s 1.8s cubic-bezier(.3,1.6,.5,1) both}
+.thoai::after{content:'';position:absolute;left:40%;top:-16px;border:10px solid transparent;border-bottom:14px solid #2B1A10}
+.lixi-note{font-size:12.5px;color:#FFE9C7;line-height:1.5;margin-top:6px}
+.fxc{padding:14px 16px 16px}
+.fxs .bum{transform-box:fill-box;transform-origin:center;animation:bum 1.6s ease-out infinite both}
+@keyframes bum{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+.fxs .roi{animation:roiXuong 2.6s linear infinite both}
+@keyframes roiXuong{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(200px) rotate(320deg)}}
+.fxs .bb-nguoi{animation:bbN 6s ease-in-out both}
+@keyframes bbN{0%{transform:translateX(-170px)}35%,48%{transform:translateX(0)}62%,100%{transform:translateX(-50px)}}
+.fxs .bb-banh{animation:bbB 6s ease-in-out both}
+@keyframes bbB{0%{transform:translate(-142px,-14px)}35%{transform:translate(-8px,-14px)}48%,100%{transform:none}}
+.fxs .bb-ban1{animation:bbF 6s ease-out both}.fxs .bb-ban2{animation:bbF 6s .3s ease-out both}
+@keyframes bbF{0%,50%{transform:translateX(140px)}75%,100%{transform:none}}
+.fxs .bb-kt{opacity:0;animation:hien .1s 3.6s forwards}
+@keyframes hien{to{opacity:1}}
+.fxs .vaytay{transform-box:fill-box;transform-origin:0 100%;animation:vay .5s ease-in-out infinite alternate}
+.fxs .nhip{transform-box:fill-box;transform-origin:center;animation:nhip .8s ease-in-out infinite alternate}
+@keyframes nhip{0%{transform:scale(1)}100%{transform:scale(1.15)}}
+.fxs .nap{transform-box:fill-box;transform-origin:0 100%;animation:nap .8s .3s ease-out both}
+@keyframes nap{to{transform:rotate(-35deg) translate(-6px,-14px)}}
+.fxs .lac{animation:lacl 1.6s ease-in-out infinite alternate}
+.fxs .troi{animation:troi 2.4s ease-in-out infinite alternate}
+@keyframes troi{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+.que-note{font-size:9.5px;font-style:italic;color:#9C8A7C;margin:14px 0 6px;text-align:center}
+.que .so{margin-top:10px;padding-top:8px;border-top:1px dashed #F2D4A4}
+.thoai{background:linear-gradient(180deg,#D62C1F,#A81E14);color:#FFE9A8;border:2px solid #F2C14E;border-radius:16px;box-shadow:0 0 0 4px #FCEBC2,0 8px 18px rgba(168,30,20,.3);font-family:'Dancing Script',cursive;font-size:21px;font-weight:600;line-height:1.35;padding:14px 18px 12px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.thoai::after{left:50%;transform:translateX(-50%);top:-17px;border:9px solid transparent;border-bottom:13px solid #F2C14E}
+.thoai::before{content:'✿';position:absolute;left:8px;top:4px;font-size:13px;color:#F2C14E;font-family:sans-serif}
+.thoai .r2{position:absolute;right:8px;bottom:4px;font-size:13px;color:#F2C14E;font-family:sans-serif}
+.fxs .duoi{transform-origin:100% 100%;animation:vay .35s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.fx *{animation:none!important;transition:none!important}}
+
+/* Ship: lời chúc nằm trên mọi lớp khác */
+.fx{z-index:900}
+.fxBtn{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:#3E2216;color:#FBF3E8;font:700 15px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;margin-top:4px}
+.fxBtn.phu{background:transparent;color:#5C3A22;border:1.5px solid #D9C4A8}
+.fxBtn:disabled{opacity:.6}
+.fxGhi{background:#FFF1DC;color:#8A4B10!important;border-radius:12px;padding:9px 12px;font-size:13px!important;line-height:1.5;text-align:left}
+.fxForm{display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:8px}
+.fxForm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#5C3A22}
+.fxForm input{min-height:46px;border-radius:12px;border:1.5px solid #D9C4A8;background:#fff;padding:0 12px;font:500 16px 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10}
+.fxLoi{color:#A3231A!important;font-size:13px!important;margin:0!important;min-height:1em}
+.baoKq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin:4px 0 12px}
+.bk{perspective:700px;height:92px;position:relative}
+.bk i{position:absolute;left:0;right:0;bottom:-15px;font:italic 600 10.5px 'Be Vietnam Pro',system-ui,sans-serif;color:#B3261E}
+.bk.chon{margin-bottom:12px}
+.bkIn{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:latBao .7s cubic-bezier(.4,1.4,.5,1) var(--tre) both}
+.bkMat,.bkSau{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bkMat svg{width:auto;height:88px}
+.bkSau{transform:rotateY(180deg);background:#FFF6E0;border:1.5px solid #E8C77A;color:#8A4B10}
+.bkSau b{font:800 15px 'Be Vietnam Pro',system-ui,sans-serif}
+.bkSau span{font:600 11px 'Be Vietnam Pro',system-ui,sans-serif;opacity:.8}
+.bk:not(.chon) .bkSau{background:#F4EEE6;border-color:#DDD0C0;color:#7A6250}
+.bk.chon .bkSau{background:#C8102E;color:#FFE08A;border:2px solid #F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.45)}
+@keyframes latBao{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.thuBang{position:fixed;left:0;right:0;top:0;z-index:950;background:#F2C14E;color:#2B1A10;font:700 11.5px 'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:3px 6px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
-</head>
-<body>
-<div id="cho"><img src="icon-512.png" alt="Jerry Ship"><div>Đang mở Jerry Ship…</div><a id="moNgoai" target="_blank" rel="noopener">Chậm quá? Bấm để mở trong trình duyệt</a></div>
+<script src="cauhinh.js?v=20261221d"></script>
+<script src="ketnoi.js?v=20261221d"></script>
+</head><body>
+
+
+<!-- ============ ĐĂNG NHẬP ============ -->
+<div id="manDangNhap" class="khung an">
+  <div class="dau">
+    <div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></div>
+    <div style="font-size:24px;font-weight:700;letter-spacing:1px">JERRY SHIP</div>
+    <div style="font-size:13px;color:#E9D8C4">Chấm công giao hàng · Jerry Bakery</div>
+  </div>
+  <div class="than">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="nhan">Bạn là</div>
+      <div class="vai3" role="group" aria-label="Chọn vai trò">
+        <button type="button" class="vai" data-nhom="nhan_vien" onclick="chonNhom('nhan_vien')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Nhân viên</button>
+        <button type="button" class="vai" data-nhom="quan_ly" onclick="chonNhom('quan_ly')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1"></path><path d="M9 12l2 2 4-4"></path></svg>Quản lý</button>
+        <button type="button" class="vai" data-nhom="lanh_dao" onclick="chonNhom('lanh_dao')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"></rect><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg>Lãnh đạo /<br>Kế toán</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <div class="nhan" style="align-self:flex-start">Mật khẩu (6 số)</div>
+      <div id="cham" class="cham"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="phim" id="phim"></div>
+    <button id="nutDN" class="nut" onclick="dangNhap()">Đăng nhập</button>
+    <p id="loi" class="loi"></p>
+    <p class="ghi">Quên mật khẩu? Nhờ kế toán đặt lại. Đổi mật khẩu ở mục Tôi.</p>
+  </div>
+</div>
+
+<!-- ============ ĐANG TẢI ============ -->
+<div id="manTai" class="khung" style="justify-content:center;align-items:center"><p class="ghi" id="taiChu">Đang tải…</p><div id="taiLoi" style="display:none;max-width:340px;text-align:center"><p id="taiLoiChu" style="color:#9B2C2C;font-size:13px;word-break:break-word;margin:8px 0 14px"></p><button onclick="location.reload()" style="padding:10px 18px;border:0;border-radius:10px;background:#5A3825;color:#fff;font-weight:600;margin:4px">Tải lại</button><button onclick="try{luu('jship_token',null);luu('jship_D',null)}catch(e){try{localStorage.removeItem((window.JSHIP_PRE||'')+'jship_token')}catch(x){}};setTimeout(function(){location.reload()},300)" style="padding:10px 18px;border:1px solid #5A3825;border-radius:10px;background:#fff;color:#5A3825;font-weight:600;margin:4px">Đăng nhập lại</button></div></div>
+
+<!-- ============ APP ============ -->
+<div id="manApp" class="app an">
+  <header style="background:#3E2216;color:#FBF3E8;padding:16px 16px 10px;display:flex;align-items:center;gap:10px">
+    <button id="hLui" type="button" class="an" onclick="chuyenTab(tabTruoc||'nha')" aria-label="Quay lại" style="width:40px;height:40px;margin-left:-8px;border:0;background:transparent;color:#FBF3E8;font-size:28px;line-height:1;cursor:pointer">‹</button>
+    <div id="hLogo" style="width:36px;height:36px;border-radius:10px;background:#FBF3E8;color:#3E2216;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></div>
+    <div style="flex:1"><div id="hTieuDe" style="font-weight:700;font-size:15px;letter-spacing:.5px">JERRY SHIP</div><div id="hPhu" style="font-size:11px;color:#E9D8C4">Chấm công giao hàng</div></div>
+    <span id="hBadge" class="an" style="font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:#C27A1E;color:#2B1A10;white-space:nowrap"></span>
+    <div id="hNguoi" style="text-align:right"><div id="hTen" style="font-size:13px;font-weight:600"></div><div id="hVai" style="font-size:11px;color:#E9D8C4"></div><div id="hCN" onclick="lamMoiNgam(1)" style="font-size:10px;color:#CDB59A;cursor:pointer"></div></div>
+    <a id="hVeDuyet" class="an" onclick="moCC('duyet')" style="color:#F2C14E;font-weight:700;font-size:13.5px;white-space:nowrap;cursor:pointer;padding:8px 0">‹ Duyệt</a>
+    <a id="hChuong" onclick="moTB('')" aria-label="Thông báo" style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#FBF3E8"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span id="chuong" class="an" style="position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#D93B2B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center"></span></a>
+  </header>
+
+  <!-- Trang chủ -->
+  <div id="tabNha" style="flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto">
+    <div style="background:#52301F;color:#FBF3E8;padding:12px 12px 14px;border-radius:0 0 22px 22px;display:flex;flex-direction:column;gap:10px">
+      <div id="loiChao" style="padding:0 4px;font-size:17px;font-weight:500;color:#F3E6D6"></div>
+      <div style="padding:0 4px;display:flex;justify-content:space-between;align-items:center"><span id="nhanThang" style="font-size:13px;font-weight:700"></span><button id="nutHomNay" type="button" onclick="veHomNay()" class="an" style="min-height:28px;padding:0 10px;border-radius:14px;border:1px solid #E9D8C4;background:transparent;font-size:11px;font-weight:600;color:#FBF3E8;cursor:pointer">Về hôm nay</button></div>
+      <div style="display:flex;align-items:center;gap:2px">
+        <button type="button" class="mui" onclick="truotTuan('dayNgay',-1)" aria-label="Tuần trước">‹</button>
+        <div id="dayNgay" class="dai"></div>
+        <button type="button" class="mui" onclick="truotTuan('dayNgay',1)" aria-label="Tuần sau">›</button>
+      </div>
+      <div style="display:flex;gap:10px;font-size:10.5px;color:#E9D8C4;justify-content:center;align-items:center;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:#6FCF97;border:2px solid #6FCF97"></span>đã duyệt</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:#5AA9E6;border:2px solid #5AA9E6;border-radius:2px"></span>duyệt 1 phần</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:transparent;border:2px solid #F2C14E"></span>chờ duyệt</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:#FF6B6B;border:2px solid #FF6B6B"></span>chưa chấm</span>
+      </div>
+    </div>
+    <main id="noiDung" style="flex:none;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px"></main>
+  </div>
+
+  <!-- Chấm công -->
+  <div id="tabCham" class="an" style="flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto">
+    <div style="background:#FFFBF5;border-bottom:1px solid #E8D9C5;padding:8px 8px 6px">
+      <div style="display:flex;align-items:center;gap:2px">
+        <button type="button" class="mui2" onclick="truotTuan('dayNgayCC',-1)" aria-label="Tuần trước">‹</button>
+        <div id="dayNgayCC" class="dai"></div>
+        <button type="button" class="mui2" onclick="truotTuan('dayNgayCC',1)" aria-label="Tuần sau">›</button>
+      </div>
+    </div>
+    <main id="ccNoiDung" style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px"></main>
+  </div>
+
+  <div id="tabLich" class="an" style="flex:1;min-height:0;overflow-y:auto" id2="lich"><div id="noiLich"></div></div>
+  <div id="tabKq" class="an" style="flex:1;min-height:0;overflow-y:auto"><div id="noiKq"></div></div>
+  <div id="tabToi" class="an" style="flex:1;min-height:0;overflow-y:auto"><div id="noiToi"></div></div>
+  <div id="tabTb" class="an" style="flex:1;min-height:0;overflow-y:auto"><div id="noiTb"></div></div>
+  <div id="tabDuyet" class="an" style="flex:1;min-height:0;overflow-y:auto"><div id="ccBar" style="position:sticky;top:0;z-index:5;background:#FDF9F4;padding:10px 12px 9px;border-bottom:1px solid #EFE5D8"></div><div id="noiDuyet"></div></div>
+  <div id="tabLD" class="an" style="flex:1;min-height:0;overflow-y:auto"></div>
+  <div id="qcNen" class="an" onclick="if(event.target===this)dongQC()" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:21">
+    <div style="width:100%;height:86%;background:#FFFBF5;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+      <div id="qcDau" style="display:flex;align-items:flex-start;gap:8px;padding:14px 16px;border-bottom:1px solid #E8D9C5"></div>
+      <div id="qcDs" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0"></div>
+      <div id="qcAnh" class="an" style="display:flex;gap:8px;padding:8px 12px 0"></div>
+      <div id="qcCD" style="display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;border-top:1px solid #E8D9C5;scrollbar-width:none"></div>
+      <input id="chonAnhQC" type="file" accept="image/*" multiple class="an" onchange="themAnhQC(this.files);this.value=''">
+      <div style="display:flex;gap:8px;padding:8px 12px 14px;border-top:1px solid #E8D9C5"><button type="button" onclick="$('chonAnhQC').click()" aria-label="Thêm ảnh (tối đa 3)" style="width:44px;min-height:44px;flex-shrink:0;border-radius:12px;border:1px solid #D9C4A8;background:#FFFBF5;color:#3E2216;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></button><textarea id="qcO" rows="1" placeholder="Trả lời shipper…" style="flex:1;resize:none;border-radius:12px;border:1px solid #D9C4A8;padding:11px 12px;font:400 14.5px 'Be Vietnam Pro',system-ui,sans-serif;min-height:44px"></textarea><button type="button" onclick="guiQC()" style="min-width:64px;border-radius:12px;border:0;background:#3E2216;color:#FBF3E8;font-weight:700;cursor:pointer">Gửi</button></div>
+    </div>
+  </div>
+  <div id="dyNen" class="an" onclick="if(event.target===this)dongDY()" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:20">
+    <div style="width:100%;max-height:90%;background:#FFFBF5;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+      <div id="dyDau" style="display:flex;align-items:flex-start;gap:8px;padding:14px 16px;border-bottom:1px solid #E8D9C5"></div>
+      <div id="dyNoi" style="overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-height:0"></div>
+      <div id="dyCuoi" style="padding:10px 14px 14px;border-top:1px solid #E8D9C5;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+  <div id="ctNen" class="an" onclick="if(event.target===this)dongCT()" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:20">
+    <div style="width:100%;max-height:82%;background:#FFFBF5;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #E8D9C5"><strong id="ctTieu" style="flex:1;font-size:16px"></strong><button type="button" onclick="dongCT()" aria-label="Đóng" style="width:36px;height:36px;border-radius:50%;border:0;background:#F1E6D7;font-size:16px;cursor:pointer">✕</button></div>
+      <div id="ctTom" style="padding:10px 12px 8px;border-bottom:1px solid #F0E4D4;display:flex;flex-direction:column;gap:8px"></div>
+      <div id="ctNoi" style="overflow-y:auto;padding:4px 12px 20px;min-height:0"></div>
+    </div>
+  </div>
+
+  <div id="chatNen" class="an" onclick="if(event.target===this)dongChat()" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:21">
+    <div style="width:100%;height:75%;background:#FFFBF5;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #E8D9C5"><strong id="chatTieu" style="flex:1;font-size:16px"></strong><button type="button" onclick="dongChat()" aria-label="Đóng" style="width:36px;height:36px;border-radius:50%;border:0;background:#F1E6D7;font-size:16px;cursor:pointer">✕</button></div>
+      <div id="chatDs" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px"></div>
+      <div id="chatTL" class="an" style="display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:6px 8px 6px 10px;border-left:4px solid #C27A1E;background:#FFF1DC;border-radius:8px"></div>
+      <div id="chatCD" style="display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;border-top:1px solid #E8D9C5;scrollbar-width:none"></div>
+      <div id="chatAnh" class="an" style="display:flex;gap:8px;align-items:center;padding:8px 12px 0"></div>
+      <input id="chonAnhGT" type="file" accept="image/*" multiple class="an" onchange="themAnhGT(this.files);this.value=''">
+      <input id="chonAnhCC" type="file" accept="image/*" multiple class="an" onchange="themAnhCC(this.files);this.value=''">
+      <input id="chonAnh" type="file" accept="image/*" multiple class="an" onchange="themAnh(this.files);this.value=''">
+      <div id="chatNhap" style="display:flex;gap:8px;padding:8px 12px 14px"><button id="nutAnh" type="button" onclick="$('chonAnh').click()" aria-label="Thêm ảnh (tối đa 3)" style="position:relative;width:44px;min-height:44px;flex-shrink:0;border-radius:12px;border:1px solid #D9C4A8;background:#FFFBF5;color:#3E2216;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></button><textarea id="chatO" rows="1" placeholder="Nhắn về ngày này…" style="flex:1;resize:none;min-height:44px;max-height:110px;border-radius:12px;border:1px solid #D9C4A8;padding:11px 12px;font:400 14px 'Be Vietnam Pro',system-ui,sans-serif;color:#2B1A10;background:#fff"></textarea><button id="chatGui" type="button" onclick="guiChat()" style="min-width:64px;border-radius:12px;border:0;background:#3E2216;color:#FBF3E8;font-weight:700;font-size:14px;cursor:pointer">Gửi</button></div>
+    </div>
+  </div>
+  <div id="codNen" class="an" onclick="if(event.target===this)dongCOD()" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:22">
+    <div style="width:100%;height:92%;background:#FFFBF5;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid #E8D9C5"><strong style="flex:1;font-size:17px">🧾 Khách thu COD</strong><button type="button" onclick="dongCOD()" aria-label="Đóng" style="width:36px;height:36px;border-radius:50%;border:0;background:#F1E6D7;font-size:16px;cursor:pointer">✕</button></div>
+      <div id="codDau" style="padding:10px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #F0E4D4"></div>
+      <div id="codDs" style="flex:1;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </div>
+  <div id="xmNen" class="an" onclick="if(event.target===this)this.classList.add('an')" style="position:absolute;inset:0;background:rgba(43,26,16,.45);display:flex;align-items:flex-end;z-index:22">
+    <div id="xmNoi" style="width:100%;background:#FFFBF5;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+  <div id="xemAnh" class="an" onclick="this.classList.add('an')" style="position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px"><img id="xemAnhImg" alt="Ảnh trao đổi" style="max-width:100%;max-height:100%;border-radius:8px"><button type="button" aria-label="Đóng" style="position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer">✕</button></div>
+  <nav class="nav" id="nav">
+    <a data-tab="nha" class="on"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span id="chamNha" class="an" aria-label="Có thông báo mới" style="position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#D93B2B;border:2px solid #FFFBF5"></span>Trang chủ</a>
+    <a data-tab="cham"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Chấm công</a>
+    <a data-tab="lich"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Lịch</a>
+    <a data-tab="kq"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span id="chamKq" class="an" aria-label="Cần xác nhận km" style="position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#D93B2B;border:2px solid #FFFBF5"></span>Kết quả</a>
+    <a data-tab="duyet" id="navDuyet" class="an"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg><span id="soDuyet" class="an" style="position:absolute;top:3px;left:calc(50% + 4px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D93B2B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #FFFBF5"></span>Duyệt</a>
+    <a data-tab="toi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg><span id="chamToi" class="an" aria-label="Có tin mới" style="position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#D93B2B;border:2px solid #FFFBF5"></span>Tôi</a>
+  </nav>
+  <nav class="nav an" id="navLD">
+    <a data-ld="home" class="on"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Hôm nay</a>
+    <a data-ld="ns"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M16 4.5a3.2 3.2 0 0 1 0 6.2M18 14.8c2 .7 3.2 2.4 3.6 5.2"></path></svg>Nhân sự</a>
+    <a data-ld="sq" style="position:relative"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4l6 6M11 7l6 6M8 10l6-6M3 21l8-8"></path></svg><span id="soSQ" class="an" style="position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#D93B2B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center"></span>Sếp quyết</a>
+    <a data-ld="nn" style="position:relative"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span id="soNN" class="an" style="position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#D93B2B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center"></span>Nhắc nhở</a>
+    <a data-ld="qd"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"></path><path d="M20 4h-5a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h6z"></path></svg>Quy định</a>
+  </nav>
+  <div id="toast" class="toast"></div><div id="dongBoChip" class="an" role="status" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;background:#3E2216;color:#FBF3E8;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.2)">Đang lưu lên hệ thống…</div>
+</div>
+
 <script>
-  /* ====== DÁN LINK APP (đuôi /exec) VÀO GIỮA HAI DẤU NHÁY Ở DÒNG DƯỚI ====== */
-  var LINK_APP = 'https://script.google.com/macros/s/AKfycbziBaRZuhYShZqc0gBk20tZR_f7P3FsvQTuLfyaWOzIRDLzxj1Ul9I1Sh22VxDyywaQ/exec';
-
-  /* Giữ đăng nhập 30 ngày: app gửi bản sao (mã đăng nhập, chấm công chưa gửi xong...) lên trang này cất giữ */
-  function tuGoogle(o) { return /\.googleusercontent\.com$|\.google\.com$/.test(String(o || '').replace(/^https?:\/\//, '').split(':')[0]); }
-  window.addEventListener('message', function (e) {
-    var m = e.data; if (!m || !m.jship || !tuGoogle(e.origin)) return;
-    try {
-      if (m.jship === 'luu' && /^jship_/.test(m.k)) {
-        if (m.v === null) localStorage.removeItem('vo_' + m.k); else localStorage.setItem('vo_' + m.k, String(m.v));
-      } else if (m.jship === 'xinHet') {
-        var kv = {};
-        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('vo_jship_') === 0) kv[k.slice(3)] = localStorage.getItem(k); }
-        e.source.postMessage({ jship: 'het', kv: kv }, e.origin);
-      }
-    } catch (x) {}
-  });
-
-  var f = document.createElement('iframe');
-  f.src = LINK_APP; f.allow = 'camera; clipboard-write'; f.title = 'Jerry Ship';
-  f.onload = function () { var c = document.getElementById('cho'); c.style.opacity = 0; setTimeout(function () { c.style.display = 'none'; }, 400); };
-  document.body.appendChild(f);
-  var a = document.getElementById('moNgoai'); a.href = LINK_APP;
-  setTimeout(function () { a.style.display = 'block'; }, 12000);
+function baoLoiTai(m){try{var a=document.getElementById('taiChu'),b=document.getElementById('taiLoi'),c=document.getElementById('taiLoiChu');if(!b)return;a.textContent='Không mở được app';b.style.display='block';c.textContent='Lỗi: '+m+' — chụp màn hình này gửi người phụ trách.';}catch(e){}}
+var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(dong?' (dòng '+dong+')':'');baoLoiTai(LOI_DAU);};
+setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
+window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-</body>
-</html>
+<script src="app.js?v=20261221d"></script>
+</body></html>
