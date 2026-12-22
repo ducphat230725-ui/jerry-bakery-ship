@@ -1,26 +1,6 @@
-/* Jerry Ship · lưu giao diện trên máy để mở app là chạy ngay (bản 20261222f)
-   - Giao diện (index.html, app.js, …) lấy từ bộ nhớ máy trước, rồi ngầm tải bản mới về cho lần mở sau.
-   - KHÔNG đụng tới dữ liệu: mọi lệnh gửi máy chủ Apps Script đi thẳng như cũ. */
-const KHO = 'jship-20261222f';
-const TEP = ['./', './index.html', './app.js?v=20261222f', './ketnoi.js?v=20261222f', './cauhinh.js?v=20261222f', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(KHO).then(c => Promise.all(TEP.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('jship-') === 0 && k !== KHO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-const choPhep = u => u.origin === self.location.origin || /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-self.addEventListener('fetch', e => {
-  const r = e.request; if (r.method !== 'GET') return;
-  const u = new URL(r.url); if (!choPhep(u)) return;
-  const laTrang = r.mode === 'navigate';
-  const khoa = laTrang ? './index.html' : r;
-  e.respondWith(caches.open(KHO).then(c => c.match(khoa, { ignoreSearch: laTrang }).then(cu => {
-    const moi = fetch(r, laTrang ? { cache: 'no-cache' } : undefined).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) c.put(khoa, res.clone());
-      return res;
-    }).catch(() => cu);
-    if (cu) { e.waitUntil(moi.catch(() => {})); return cu; }
-    return moi;
-  })));
-});
+// Vỏ app Jerry Kho bán hàng: luôn lấy bản mới khi có mạng, mất mạng thì mở bản đã lưu.
+const C='jerry-khobanhang-v41';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','config.js','manifest.json','icon-192.png'])))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))))});
