@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261222b
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261224a
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -657,14 +657,15 @@ function dongAnh(rows){
   const a=((rows||[]).find(r=>r.anh&&r.anh.length)||{}).anh||[]; if(!a.length) return '';
   return `<div style="font-size:12.5px;color:#7A6250;padding-top:4px">Ảnh kèm theo</div><div style="display:flex;gap:8px;padding-top:4px">${a.map((id,i)=>`<img src="${urlAnh(id,200)}" onerror="anhDuPhong(this,'${esc(id)}',200)" onclick="moAnh('${esc(id)}')" alt="Ảnh ${i+1}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #E8D9C5;cursor:zoom-in;background:#F1E6D7">`).join('')}</div>`;
 }
-function anhDuPhong(im,id,w){im.onerror=null;im.src=WEB+'lh3.googleusercontent.com/d/'+id+'=w'+w}
+function anhDuPhong(im,id,w){if(/^data:/.test(id)){im.onerror=null;return}im.onerror=()=>anhMayChu(im,id,w>800);im.src=WEB+'lh3.googleusercontent.com/d/'+id+'=w'+w}
+function anhMayChu(im,id,to){im.onerror=null;const C=anhMayChu.c=anhMayChu.c||{},k=id+'|'+(to?1:0);if(C[k]){im.src=C[k];return}google.script.run.withSuccessHandler(u=>{if(u){C[k]=u;im.src=u}}).withFailureHandler(()=>{}).layAnh(doc('jship_token'),id,!!to)}
 function anhGon(a){a=(a||[]).filter(x=>x&&!/^tam/.test(x));return a.length?`<span style="display:flex;gap:6px;flex-wrap:wrap;padding-top:4px">${a.map((id,i)=>`<img src="${urlAnh(id,200)}" onerror="anhDuPhong(this,'${esc(id)}',200)" onclick="event.stopPropagation();moAnh('${esc(id)}')" alt="Ảnh ${i+1}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #D9C4A8;cursor:zoom-in">`).join('')}</span>`:''}
 function urlAnh(id,w){return String(id).indexOf('data:')===0?id:WEB+'drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w}
 function veAnhTin(t){
   const a=t.anh||[]; if(!a.length) return '';
   return `<div style="display:flex;gap:6px;max-width:80%;justify-content:${t.cuaToi?'flex-end':'flex-start'}">${a.map((id,i)=>`<img src="${urlAnh(id,400)}" onerror="anhDuPhong(this,'${esc(id)}',400)" onclick="moAnh('${esc(id)}')" alt="Ảnh ${i+1}" loading="lazy" style="width:${a.length===1?160:84}px;height:${a.length===1?160:84}px;object-fit:cover;border-radius:10px;border:1px solid #E8D9C5;cursor:zoom-in;background:#F1E6D7">`).join('')}</div>`;
 }
-function moAnh(id){if(!id)return;const im=$('xemAnhImg');im.onerror=()=>{im.onerror=null;im.src=WEB+'lh3.googleusercontent.com/d/'+id+'=w1600'};im.src=urlAnh(id,1600);$('xemAnh').classList.remove('an')}
+function moAnh(id){if(!id)return;const im=$('xemAnhImg');im.onerror=()=>anhDuPhong(im,id,1600);im.src=urlAnh(id,1600);$('xemAnh').classList.remove('an')}
 function guiChat(){
   if(KMC) return guiKm();
   if(QCM) return guiChatQL();
@@ -1594,7 +1595,7 @@ let QC={ma:'',ngay:'',anh:[],dang:false};
 function boLuongTD(ma,s){return (D.duyet.traoDoi||[]).filter(t=>t.ma===ma&&t.ngay===s&&t.loai!=='Km').sort((a,b)=>String(a.luc)<String(b.luc)?-1:1)}
 function bongTD(t,ma){
   const sp=t.nguoiGui===ma, ten=sp?esc(String(tenNV(ma)).split(' ').pop()):(t.nguoiGui==='Quản lý'||t.nguoiGui===D.nv.ma?'Bạn':esc(t.nguoiGui));
-  const anh=(t.anh||[]).length?`<div style="display:flex;gap:6px;justify-content:${sp?'flex-start':'flex-end'}">${t.anh.map((id,i)=>`<img src="${urlAnh(id,300)}" onclick="moAnh('${/^data:/.test(id)?'':esc(id)}')" alt="Ảnh ${i+1}" style="width:${t.anh.length===1?140:76}px;height:${t.anh.length===1?140:76}px;object-fit:cover;border-radius:10px;border:1px solid #E8D9C5;cursor:zoom-in">`).join('')}</div>`:'';
+  const anh=(t.anh||[]).length?`<div style="display:flex;gap:6px;justify-content:${sp?'flex-start':'flex-end'}">${t.anh.map((id,i)=>`<img src="${urlAnh(id,300)}" onerror="anhDuPhong(this,'${/^data:/.test(id)?'data:':esc(id)}',300)" onclick="moAnh('${/^data:/.test(id)?'':esc(id)}')" alt="Ảnh ${i+1}" style="width:${t.anh.length===1?140:76}px;height:${t.anh.length===1?140:76}px;object-fit:cover;border-radius:10px;border:1px solid #E8D9C5;cursor:zoom-in">`).join('')}</div>`:'';
   if(t.loai==='Kết quả') return theKetQua(t,ten,lucVN(t.luc));
   if(t.loai==='Chốt') return `<div style="align-self:stretch;background:#EEF8F1;border:1px solid #BFE3CC;border-radius:12px;padding:8px 10px;font-size:13px;color:#1F6B3F"><strong>✓ ${fmtTin(t.noiDung)}</strong><div style="font-size:11px;color:#5C7A66">${ten} · ${lucVN(t.luc)}</div></div>`;
   if(t.loai==='Đề xuất') return `<div style="align-self:stretch;background:#FFF6F4;border:1px solid #F2B8B0;border-radius:12px;padding:8px 10px;font-size:13px"><strong style="color:#A3231A">Đề xuất ${t.diem<0?'trừ':'cộng'} ${Math.abs(t.diem)} điểm ${esc(t.tieuChi)}</strong> · ${esc(t.ttDeXuat||'')}<div>${fmtTin(t.noiDung)}</div><div style="font-size:11px;color:#7A6250">${ten} · ${lucVN(t.luc)}</div></div>`;
