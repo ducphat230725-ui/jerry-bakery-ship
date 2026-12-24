@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261224a
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261224b
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -660,6 +660,8 @@ function dongAnh(rows){
 function anhDuPhong(im,id,w){if(/^data:/.test(id)){im.onerror=null;return}im.onerror=()=>anhMayChu(im,id,w>800);im.src=WEB+'lh3.googleusercontent.com/d/'+id+'=w'+w}
 function anhMayChu(im,id,to){im.onerror=null;const C=anhMayChu.c=anhMayChu.c||{},k=id+'|'+(to?1:0);if(C[k]){im.src=C[k];return}google.script.run.withSuccessHandler(u=>{if(u){C[k]=u;im.src=u}}).withFailureHandler(()=>{}).layAnh(doc('jship_token'),id,!!to)}
 function anhGon(a){a=(a||[]).filter(x=>x&&!/^tam/.test(x));return a.length?`<span style="display:flex;gap:6px;flex-wrap:wrap;padding-top:4px">${a.map((id,i)=>`<img src="${urlAnh(id,200)}" onerror="anhDuPhong(this,'${esc(id)}',200)" onclick="event.stopPropagation();moAnh('${esc(id)}')" alt="Ảnh ${i+1}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #D9C4A8;cursor:zoom-in">`).join('')}</span>`:''}
+function srcAnh(u,w){return /^(https?:|data:)/.test(String(u))?String(u):urlAnh(u,w)}
+function moAnhBatKy(u){if(/^(https?:|data:)/.test(String(u)))window.open(u);else moAnh(u)}
 function urlAnh(id,w){return String(id).indexOf('data:')===0?id:WEB+'drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w}
 function veAnhTin(t){
   const a=t.anh||[]; if(!a.length) return '';
@@ -1357,7 +1359,7 @@ function htThread(){const k=HT.mo,c=htDs().find(x=>x.k===k)||{k,ms:[]},I=htToi()
     return sep+`<div style="display:flex;flex-direction:column;align-items:${toi?'flex-end':'flex-start'};gap:2px">
       ${(nhieu&&!toi)||nh?`<span style="display:flex;gap:5px;align-items:center">${nh?`<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:${nh[1]};color:${nh[2]}">${nh[0]}</span>`:''}${nhieu&&!toi?`<span style="font-size:10.5px;color:#7A6250">${esc(HT_KEY[m.tu]?m.tu:htTen(String(m.tu).toUpperCase()))}</span>`:''}</span>`:''}
       ${m.nd?`<div style="max-width:82%;padding:7px 11px;border-radius:14px;${toi?'background:#3E2216;color:#FBF3E8;border-bottom-right-radius:4px':'background:#FFFBF5;border:1px solid #E8D9C5;border-bottom-left-radius:4px'};font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word">${fmtTin(m.nd)}</div>`:''}
-      ${(m.anh||[]).length?`<div style="display:flex;gap:4px">${m.anh.map(u=>`<img src="${esc(u)}" alt="Ảnh" onclick="window.open('${esc(u)}')" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #E8D9C5;cursor:pointer">`).join('')}</div>`:''}
+      ${(m.anh||[]).length?`<div style="display:flex;gap:4px">${m.anh.map(u=>`<img src="${esc(srcAnh(u,300))}" onerror="anhDuPhong(this,'${/^(https?:|data:)/.test(u)?'data:':esc(u)}',300)" alt="Ảnh" onclick="moAnhBatKy('${esc(u)}')" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #E8D9C5;cursor:pointer">`).join('')}</div>`:''}
       <span style="font-size:10px;color:#9A8470">${String(m.luc).slice(11,16)}${xem?' · '+xem:''}</span></div>`}).join('');
   const goc=[...c.ms].reverse().map(m=>m.goc?byId[m.goc]:m).find(g=>g&&!htCua(g))||[...c.ms].reverse().map(m=>m.goc?byId[m.goc]:m).find(Boolean);
   const coTL=!chi&&goc;
@@ -3269,7 +3271,7 @@ const NN_LOAI={nhac:['Nhắc nhở','vang','NHẮC'],khen:['Lời khen','xanh','
 const loaiTin=cd=>/KHEN/i.test(cd)?'khen':/NHẮC/i.test(cd)?'nhac':'chung';
 const gioNN=l=>{const g=String(l||'');return g.slice(8,10)+'/'+g.slice(5,7)+' '+g.slice(11,16)};
 const chuDau=ma=>String(ten(ma)).trim().split(/\s+/).pop().charAt(0).toUpperCase();
-const anhNho=(a,x)=>(a||[]).map(u=>`<img src="${esc(u)}" alt="Ảnh" onclick="event.stopPropagation();window.open('${esc(u)}')" style="width:${x||64}px;height:${x||64}px;object-fit:cover;border-radius:8px;border:1px solid #E8D9C5;cursor:pointer">`).join('');
+const anhNho=(a,x)=>(a||[]).map(u=>`<img src="${esc(srcAnh(u,200))}" onerror="anhDuPhong(this,'${/^(https?:|data:)/.test(u)?'data:':esc(u)}',200)" alt="Ảnh" onclick="event.stopPropagation();moAnhBatKy('${esc(u)}')" style="width:${x||64}px;height:${x||64}px;object-fit:cover;border-radius:8px;border:1px solid #E8D9C5;cursor:pointer">`).join('');
 function dsNhanNN(){const N=NV().filter(n=>!n.ngayNghi&&n.ma!==D.nv.ma);return [['all','Cả đội']].concat(N.filter(n=>n.vaiTro==='quan_ly').map(n=>[n.ma,'Quản lý']),N.filter(n=>n.vaiTro!=='quan_ly'&&n.vaiTro!=='lanh_dao'&&n.vaiTro!=='ke_toan').map(n=>[n.ma,n.ten.trim().split(/\s+/).slice(-2).join(' ')]))}
 function hoiThoai(){const M={},RK={'Quản lý':'quan_ly','Kế toán':'ke_toan','Ban lãnh đạo':'lanh_dao'},K=x=>RK[x]||x;
   (Q().tinGui||[]).forEach(t=>{if(t.guiToi==='ALL')return;const k=loaiTin(t.chuDe);
