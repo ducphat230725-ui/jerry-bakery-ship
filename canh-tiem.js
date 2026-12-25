@@ -194,7 +194,7 @@ const CSS_CANH=`
 .canh .cay-gio{animation:caygio 1.6s ease-in-out infinite}@keyframes caygio{0%,100%{transform:rotate(3deg)}50%{transform:rotate(9deg)}}
 .canh .long{animation:cay 3s ease-in-out infinite}
 .canh .co{animation:co 1.4s ease-in-out infinite}@keyframes co{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(4deg) scaleX(.94)}}
-.canh .giotmua{animation:mua .55s linear infinite}@keyframes mua{from{transform:translate(0,-14px)}to{transform:translate(-4px,14px)}}
+.canh .giotmua{animation:mua .55s linear infinite}@keyframes mua{from{transform:translate(4.8px,-14px)}to{transform:translate(-4.8px,14px)}}.canh .giotmua.xien{animation-name:muaxien;animation-duration:.45s}@keyframes muaxien{from{transform:translate(8px,-14px)}to{transform:translate(-8px,14px)}}
 .canh .bong-tuyet{animation:tuyet 6s linear infinite}@keyframes tuyet{from{transform:translate(0,0)}50%{transform:translate(5px,112px)}to{transform:translate(-3px,224px)}}
 .canh .la-bay{animation:la 9s linear infinite;opacity:0}.canh .la-bay.nhanh{animation-duration:4s}
 @keyframes la{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translate(120px,60px) rotate(540deg)}}
@@ -357,7 +357,7 @@ function nenTroi(buoi,tt,id){
 }
 function lopTT(tt,buoi){
   let s='';
-  if(tt==='mua'||tt==='bao'){let r='';const n=tt==='bao'?70:46;for(let i=0;i<n;i++){const x=(i*37)%420-15,y=(i*53)%110;r+=`<line class="giotmua ${tt==='bao'?'xien':''}" style="animation-delay:-${(i*0.13)%1}s" x1="${x}" y1="${y}" x2="${x-(tt==='bao'?6:2.4)}" y2="${y+7}"/>`}
+  if(tt==='mua'||tt==='bao'){let r='';const n=tt==='bao'?70:46;for(let i=0;i<n;i++){const x=(i*37)%420-15,y=(i*53)%110;r+=`<line class="giotmua ${tt==='bao'?'xien':''}" style="animation-delay:-${(i*0.13)%1}s" x1="${x}" y1="${y}" x2="${x-(tt==='bao'?4:2.4)}" y2="${y+7}"/>`}
     s+=`<rect width="390" height="112" fill="#30384A" opacity="${tt==='bao'?.22:.12}"/><g stroke="#E8F0F8" stroke-width=".7" opacity=".55">${r}</g>`;
     if(tt==='bao') s+=`<rect class="chop" width="390" height="112" fill="#fff" opacity="0"/>`}
   if(tt==='tuyet'){let r='';for(let i=0;i<40;i++){const x=(i*41)%392,y=(i*29)%112;r+=`<circle class="bong-tuyet" style="animation-delay:-${(i*.37)%6}s;animation-duration:${5+i%4}s" cx="${x}" cy="${y-112}" r="${i%3?.9:1.4}"/>`}s+=`<g fill="#fff" opacity=".9">${r}</g>`}
@@ -565,8 +565,8 @@ function canhMatNguoi(buoi,kieu){
     <path d="M133 52 q5 -2.4 9 0 M158 52 q5 -2.4 9 0" stroke="#2A1A14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     <ellipse cx="131" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/><ellipse cx="169" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/>
     <path d="M141 68 q9 9 18 0" fill="#fff" stroke="#8A3A2A" stroke-width="1.4"/>
-    <g class="vay-tay" style="transform-origin:190px 108px">
-      <path d="M182 171 V112 Q184 98 192 86 L204 91 Q197 101 196 112 V171Z" fill="${AOC}"/>
+    <g transform="translate(15 2)"><g class="vay-tay" style="transform-origin:189px 106px">
+      <path d="M182 171 V112 Q184 98 192 86 L204 91 Q197 101 196 112 V171Z" fill="${AOC}"/><path d="M182 171 V112 Q184 98 192 86" stroke="${AOT}" stroke-width=".8" fill="none" opacity=".6"/>
       <g transform="translate(201 73) rotate(10) scale(.88)">
         <rect x="-10" y="-6" width="20" height="20" rx="9" fill="#E8B48A"/>
         ${[-6.6,-2.2,2.2,6.6].map((x,i)=>`<rect x="${x-2.1}" y="${-17+Math.abs(i-1.5)*1.8}" width="4.2" height="14" rx="2.1" fill="#E8B48A"/>`).join('')}
@@ -574,7 +574,7 @@ function canhMatNguoi(buoi,kieu){
         <path d="M-5 9 q5 2.6 10 0" stroke="#C98B65" stroke-width=".9" fill="none"/>
       </g>
       <rect x="191" y="84" width="16" height="7" rx="3.5" fill="${AOT}" transform="rotate(22 199 87)"/>
-    </g>
+    </g></g>
    </g>`;
   const s=nen+nguoi;
   return {svg:mo(s,'canh-ship'),cua:null,nen,nguoi};
@@ -1197,14 +1197,14 @@ function moRongKhung(svg,ten,c,CAO){
   const que=ten==='que'||(ten==='den'&&c._diem==='nhaque');
   const mau={trong:['#EBCDA8','#C9955E'],cuaso:[dem?'#5A3A2A':'#E9CFAE','#6E3A24'],tay:['#C3925F','#C3925F'],matmeo:[dem?'#3E3A44':'#434045','#4A4A50']}[ten]
     ||(/^mat/.test(ten)?[dem?'#3E2A22':'#8F6E52','#8F6E52']:[troi,que?(dem?'#4A3426':'#C9A070'):P.duong]);
-  let tren=`<rect width="390" height="${dy}" fill="${mau[0]}"/>`,duoi='';
+  let tren=`<rect width="390" height="${dy+1}" fill="${mau[0]}"/>`,duoi=''; /* +1: chồng 1 đơn vị, không lộ vệt nối */
   if(ngoai&&dem&&!xam) tren+=[[300,10],[330,30],[372,16],[286,40],[352,6],[230,24],[160,8],[60,20],[110,36],[20,8]].map(([x,y],i)=>`<circle class="sao" style="animation-delay:${(i*.41)%3}s" cx="${x}" cy="${y*dy/46}" r="${i%3?.8:1.2}" fill="#FFF3DA"/>`).join('');
   if(ngoai&&!dem&&!xam&&c.tt!=='gio') tren+=veMay(318,dy*.45+16,.4,c.buoi,0,'may2',0);
   if(ten==='trong') tren+=`<rect width="390" height="7" fill="#8B4D32"/><rect y="7" width="390" height="3" fill="#A86A44"/>${Array.from({length:8},(_,i)=>`<rect x="${i*52+18}" y="0" width="6" height="10" fill="#6E3A24"/>`).join('')}`+[150,236,330].map(x=>`<path d="M${x} 10 V${dy}" stroke="#5A3322" stroke-width=".6"/><rect x="${x-2}" y="9" width="4" height="2" rx="1" fill="#5A3322"/>`).join('');
   if(ten==='tay') tren+=Array.from({length:4},(_,i)=>`<rect y="${i*14}" width="390" height="14" fill="${i%2?'#C99A6A':'#C3925F'}"/>`).join('');
   if(/^mat/.test(ten)) tren+=Array.from({length:7},(_,i)=>`<circle cx="${(i*61+30)%390}" cy="${10+(i*19)%56}" r="${5+i%3*3}" fill="#FFE9B0" opacity=".12"/>`).join('');
   if(dd>0.5){
-    duoi=`<rect y="${dy+112}" width="390" height="${dd}" fill="${mau[1]}"/>`;
+    duoi=`<rect y="${dy+111}" width="390" height="${dd+1}" fill="${mau[1]}"/>`;
     if(ten==='trong') duoi+=Array.from({length:20},(_,i)=>`<rect x="${i*20+(i%2?0:0)}" y="${dy+112}" width="10" height="${dd}" fill="#B78450"/>`).join('');
     else if(ten==='tay') duoi+=Array.from({length:3},(_,i)=>`<rect y="${dy+112+i*14}" width="390" height="14" fill="${i%2?'#C3925F':'#C99A6A'}"/>`).join('');
     else if(ngoai&&!que){/* mặt đường nối liền, không kẻ vạch */}
