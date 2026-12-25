@@ -236,8 +236,8 @@ button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 .thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
 <script>(function(){function d(){var st=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!st||window.innerWidth>window.innerHeight)return;document.documentElement.style.setProperty('--manH',screen.height+'px')}d();addEventListener('orientationchange',function(){setTimeout(d,300)})})()</script>
-<script src="cauhinh.js?v=20261224b"></script>
-<script src="ketnoi.js?v=20261224b"></script>
+<script src="cauhinh.js?v=20261226b"></script>
+<script src="ketnoi.js?v=20261226b"></script>
 </head><body>
 
 
@@ -284,6 +284,7 @@ button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 
   <!-- Trang chủ -->
   <div id="tabNha" style="flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto">
+    <style>body.coCanh #loiChao{display:none}</style><div id="daiCanh" style="position:sticky;top:0;z-index:5;background:#52301F;flex:none"></div>
     <div style="background:#52301F;color:#FBF3E8;padding:12px 12px 14px;border-radius:0 0 22px 22px;display:flex;flex-direction:column;gap:10px">
       <div id="loiChao" style="padding:0 4px;font-size:17px;font-weight:500;color:#F3E6D6"></div>
       <div style="padding:0 4px;display:flex;justify-content:space-between;align-items:center"><span id="nhanThang" style="font-size:13px;font-weight:700"></span><button id="nutHomNay" type="button" onclick="veHomNay()" class="an" style="min-height:28px;padding:0 10px;border-radius:14px;border:1px solid #E9D8C4;background:transparent;font-size:11px;font-weight:600;color:#FBF3E8;cursor:pointer">Về hôm nay</button></div>
@@ -393,6 +394,7 @@ var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(do
 setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
 window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-<script src="app.js?v=20261224b"></script>
+<script src="canh-tiem.js?v=20261226b"></script>
+<script src="app.js?v=20261226b"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body></html>
