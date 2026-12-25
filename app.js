@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226b
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226d
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -3117,7 +3117,7 @@ function manHome(){const K=khoangLich(),k2=cong(dauTuan(D.homNay),13);if(k2>K.de
   const dong=(k,t,c,rong)=>`<div style="display:flex;gap:8px;font-size:12.5px;padding:5px 0;border-top:1px solid #F0E4D4"><b style="width:92px;flex-shrink:0;white-space:nowrap;color:${c||'#2B1A10'}">${t} · ${ca[k].length}</b><span style="flex:1;color:${k==='chua'?DO:'#5C3A22'}">${ca[k].map(esc).join(', ')||rong||'—'}</span></div>`;
   const tr_=thangTruoc(m);
   return `<div style="background:${NAU2};color:${KEM};padding:10px 12px 14px;border-radius:0 0 22px 22px;display:flex;flex-direction:column;gap:6px">
-  <div style="padding:2px 4px 0;font-size:16px;font-weight:600">${esc($('loiChao').textContent||'Chào anh/chị, chúc một ngày tốt lành!')}</div>
+  <div id="choCanhLD" style="margin:-10px -12px 0;border-radius:0;overflow:hidden"></div><div class="ldChao" style="padding:2px 4px 0;font-size:16px;font-weight:600">${esc($('loiChao').textContent||'Chào anh/chị, chúc một ngày tốt lành!')}</div>
   <div style="display:flex;align-items:center;padding:0 4px;min-height:28px"><b id="ldThang" style="flex:1;font-size:13px;font-weight:800">Tháng ${+cong(S.tuan,3).slice(5,7)}/${cong(S.tuan,3).slice(0,4)}</b>${S.chonNgay!==D.homNay||S.tuan!==dauTuan(D.homNay)?`<button type="button" onclick="LD.veHomNay()" style="min-height:26px;padding:0 10px;border-radius:13px;border:1px solid #E9D8C4;background:transparent;color:${KEM};font:600 11px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer">Về hôm nay</button>`:''}</div>
   <div style="display:flex;align-items:center;gap:4px"><button type="button" aria-label="Tuần trước" onclick="LD.truot(-1)" style="width:22px;min-height:50px;border:0;background:transparent;color:${KEM};font-size:24px;font-weight:700;cursor:pointer;padding:0">‹</button><div id="ldTuan" class="dai">${tuan}</div><button type="button" aria-label="Tuần sau" onclick="LD.truot(1)" style="width:22px;min-height:50px;border:0;background:transparent;color:${KEM};font-size:24px;font-weight:700;cursor:pointer;padding:0">›</button></div></div>
   <div style="padding:10px 12px 16px;display:flex;flex-direction:column;gap:10px">
@@ -3812,7 +3812,27 @@ window.DA_DEN_CUOI=1;
   }catch(e){document.body.classList.remove('coCanh');el.style.display='none'}}
   new MutationObserver(function(){var t=lc.textContent||'';if(canh&&t!==cu){cu=t;canh.doiLoiNhac(t)}}).observe(lc,{childList:true,characterData:true,subtree:true});
   var goc=chuyenTab;
-  chuyenTab=function(t){var r=goc.apply(this,arguments);try{if(t==='nha')batDau();else if(canh)canh.dung()}catch(e){}return r};
+  chuyenTab=function(t){var r=goc.apply(this,arguments);try{if(typeof LD!=='undefined'&&LD.laLD&&LD.laLD()){if(canh)canh.dung()}else if(t==='nha')batDau();else if(canh)canh.dung()}catch(e){}return r};
   var kt=setInterval(function(){var a=document.getElementById('manApp');
-    if(a&&!a.classList.contains('an')&&tab==='nha'&&lc.textContent){clearInterval(kt);batDau()}},400);
+    if(a&&!a.classList.contains('an')&&tab==='nha'&&lc.textContent&&!(typeof LD!=='undefined'&&LD.laLD&&LD.laLD())){clearInterval(kt);batDau()}},400);
+}catch(e){}})();
+
+/* ===== Cảnh tiệm cho Lãnh đạo / Kế toán (trang Hôm nay, trên thanh trượt tuần) ===== */
+;(function(){try{
+  var tld=document.getElementById('tabLD'),lc=document.getElementById('loiChao');
+  if(!tld||!lc||typeof ganCanhTiem!=='function')return;
+  var el=document.createElement('div');el.id='daiCanhLD';el.style.cssText='background:#52301F';
+  var canh=null,cu='',chay=false;
+  function chao(){return ''} /* Lãnh đạo / Kế toán: bỏ lời chào, chỉ để cảnh */
+  function gan(){try{
+    var cho=document.getElementById('choCanhLD'),hien=cho&&!tld.classList.contains('an');
+    if(!hien){if(canh&&chay){canh.dung();chay=false}return}
+    if(el.parentNode!==cho)cho.appendChild(el);
+    if(!canh){cu=chao();canh=ganCanhTiem({khung:el,loiNhac:cu,vai:'ship',troiThat:window.__troiHN||null});chay=true;document.body.classList.add('coCanhLD');
+      if(!window.__troiHN&&typeof layTroiThat==='function')layTroiThat(21.0285,105.8542).then(function(t){if(t){window.__troiHN=t;canh.datTroi(t)}});return}
+    if(!chay){canh.batLai();chay=true}
+    var t=chao();if(t!==cu){cu=t;canh.doiLoiNhac(t)}
+  }catch(e){document.body.classList.remove('coCanhLD');el.style.display='none'}}
+  new MutationObserver(gan).observe(tld,{childList:true,attributes:true,attributeFilter:['class']});
+  gan();
 }catch(e){}})();

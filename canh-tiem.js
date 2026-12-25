@@ -521,6 +521,14 @@ function canhMatMeo(buoi){
   return {svg:mo(s,'canh-meo'),cua:null};
 }
 function canhMatShip(buoi){return canhMatNguoi(buoi,'ship')}
+// Khung cao: nền mờ phủ kín bìa, người to hơn đặt lệch phải, cả người nằm trên nút Check-in
+const AX_MAT_CAO={k:1.3,vx:-69,vy:-4.9};
+function canhMatNguoiCao(buoi,kieu,CAO){
+  const c=canhMatNguoi(buoi,kieu),A=AX_MAT_CAO;
+  const s=`<g transform="scale(1 ${(CAO/112).toFixed(4)})">${c.nen}</g>
+    <svg x="0" y="0" width="390" height="${CAO}" viewBox="${A.vx} ${A.vy} ${(390/A.k).toFixed(2)} ${(CAO/A.k).toFixed(2)}" preserveAspectRatio="none" overflow="hidden">${c.nguoi}<g id="lopNg"></g><g id="lopXe"></g><g id="lopFx"></g></svg>`;
+  return {svg:`<svg class="canh tt-canh-ship khungcao" viewBox="0 0 390 ${CAO}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,cua:null};
+}
 function canhMatNguoi(buoi,kieu){
   const P=BANG[buoi],dem=buoi==='toi';
   const AOC={ship:'#E07A2F',bep:'#FBF6EE',banhang:'#F3E3C8'}[kieu],AOT={ship:'#C9661E',bep:'#E2D8CA',banhang:'#8B4D32'}[kieu];
@@ -538,9 +546,9 @@ function canhMatNguoi(buoi,kieu){
     <g style="filter:blur(1.4px)" opacity=".8"><rect x="250" y="8" width="118" height="20" rx="4" fill="#FFF4E2"/><text x="309" y="23" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" letter-spacing="2" fill="#5A2E1E">JERRY BAKERY</text></g>
     <rect width="390" height="112" fill="#2A1810" opacity="${dem?.45:.38}"/>
     ${Array.from({length:10},(_,i)=>`<circle cx="${(i*41+12)%390}" cy="${12+(i*17)%60}" r="${5+i%3*3}" fill="#FFE9B0" opacity="${dem?.2:.12}" style="filter:blur(1px)"/>`).join('')}`;
-  const s=`${nen}
+  const nguoi=`
    <g class="mat-ship" style="transform-origin:150px 120px">
-    <path d="M104 112 Q108 88 150 84 Q192 88 196 112Z" fill="${AOC}"/>
+    <path d="M104 112 Q108 88 150 84 Q192 88 196 112Z" fill="${AOC}"/><rect x="104" y="111" width="92" height="60" fill="${AOC}"/>${kieu==='banhang'?`<rect x="130" y="111" width="40" height="60" fill="#8B4D32"/>`:''}${kieu==='bep'?`<circle cx="140" cy="118" r="1.6" fill="#C9B8A0"/><circle cx="160" cy="118" r="1.6" fill="#C9B8A0"/>`:''}
     ${kieu==='ship'?`<path d="M140 87 l10 9 10 -9" fill="none" stroke="#FFF4E2" stroke-width="2.4"/>`:''}
     ${kieu==='bep'?`<path d="M136 86 L150 100 L164 86" fill="none" stroke="#E2D8CA" stroke-width="1.4"/><path d="M140 88 q10 6 20 0 l-3 6 q-7 3 -14 0Z" fill="#D8433A"/>${[[140,100],[160,100],[140,108],[160,108]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#C9B8A0"/>`).join('')}`:''}
     ${kieu==='banhang'?`<path d="M136 86 L150 96 L164 86" fill="none" stroke="#fff" stroke-width="2"/><path d="M128 112 L132 92 M172 112 L168 92" stroke="#8B4D32" stroke-width="4"/><rect x="130" y="100" width="40" height="12" fill="#8B4D32"/><text x="150" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-size="5.4" font-weight="800" fill="#FFE3A0">JERRY</text>`:''}
@@ -558,7 +566,7 @@ function canhMatNguoi(buoi,kieu){
     <ellipse cx="131" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/><ellipse cx="169" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/>
     <path d="M141 68 q9 9 18 0" fill="#fff" stroke="#8A3A2A" stroke-width="1.4"/>
     <g class="vay-tay" style="transform-origin:190px 108px">
-      <path d="M182 112 Q184 98 192 86 L204 91 Q197 101 196 112Z" fill="${AOC}"/>
+      <path d="M182 171 V112 Q184 98 192 86 L204 91 Q197 101 196 112 V171Z" fill="${AOC}"/>
       <g transform="translate(201 73) rotate(10) scale(.88)">
         <rect x="-10" y="-6" width="20" height="20" rx="9" fill="#E8B48A"/>
         ${[-6.6,-2.2,2.2,6.6].map((x,i)=>`<rect x="${x-2.1}" y="${-17+Math.abs(i-1.5)*1.8}" width="4.2" height="14" rx="2.1" fill="#E8B48A"/>`).join('')}
@@ -568,7 +576,8 @@ function canhMatNguoi(buoi,kieu){
       <rect x="191" y="84" width="16" height="7" rx="3.5" fill="${AOT}" transform="rotate(22 199 87)"/>
     </g>
    </g>`;
-  return {svg:mo(s,'canh-ship'),cua:null};
+  const s=nen+nguoi;
+  return {svg:mo(s,'canh-ship'),cua:null,nen,nguoi};
 }
 const CSS_PHU=`
 .canh .troi{animation:troi linear infinite}
@@ -1152,9 +1161,9 @@ function chonBoiCanh(d,troiThat){
 }
 // Tỷ lệ theo app (vai): ship | bep | banhang
 const TY_LE_VAI={
-  ship:   {ship:30,giao:24,trong:16,ghen:8,mo:7,ngay:15,mua:10,luong:2,bep:4,banhang:4},
-  bep:    {bep:30,trong:24,ngay:15,ghen:8,mo:7,mua:10,giao:14,ship:4,banhang:4,luong:2},
-  banhang:{banhang:30,trong:24,ngay:18,ghen:8,mo:7,mua:10,giao:14,ship:4,bep:4,luong:2}};
+  ship:   {ship:36,giao:30,trong:8,ghen:4,mo:4,ngay:9,mua:6,luong:2,bep:6,banhang:6},
+  bep:    {bep:30,trong:20,ngay:12,ghen:6,mo:6,mua:10,giao:22,ship:4,banhang:4,luong:2},
+  banhang:{banhang:30,trong:20,ngay:14,ghen:6,mo:6,mua:10,giao:22,ship:4,bep:4,luong:2}};
 const NGAY_LUONG={ship:7,bep:5,banhang:10}; // ±1 ngày: ưu tiên chuyện nhận lương 60%
 function chonTruyen(ctx,truoc,chiTiem){
   const vai=ctx.vai||'ship';
@@ -1164,7 +1173,49 @@ function chonTruyen(ctx,truoc,chiTiem){
   if(Math.abs((ctx.ngay||0)-NGAY_LUONG[vai])<=1&&Math.random()<.6){const l=ok.filter(t=>t.nhom==='luong'&&TIEP[t.id]);if(l.length)return R(l)}
   if(dip.length&&Math.random()<.45)return R(dip);
   const TL=TY_LE_VAI[vai],w={};for(const n in TL)if(ok.some(t=>t.nhom===n))w[n]=TL[n];
-  const n=bocTham(w);return R(ok.filter(t=>t.nhom===n));
+  const n=bocTham(w),ds=ok.filter(t=>t.nhom===n),wt={};ds.forEach((t,i)=>wt[i]=/^motngay/.test(t.id)?2:1); // 'Một ngày của…' gấp đôi trong nhóm
+  return ds[+bocTham(wt)];
+}
+
+// ===== KHUNG CAO (app Bán hàng / Bếp: 390 × 183) =====
+// Cảnh gốc 390×112 đặt ở dải giữa (y 46–158); trên nối thêm trời, dưới nối thêm mặt đường cho nút Check-in.
+// Cảnh cận mặt / mắt mèo đặt sát đáy (y 71–183), phía trên nối nền.
+let _soKhung=0;
+// Nút Check-in đè ~31 đơn vị ở đáy → mọi nhân vật, xe cộ, mặt đường chính nằm trên mốc CAO-31.
+function dyKhung(ten,CAO){return Math.max(0,(CAO||183)-112-31)}
+function kKhung(ten,CAO){return 1}
+// Ánh xạ toạ độ cảnh gốc → khung cao: X=(x-vx)*k, Y=(y-vy)*k
+function anhXaKhung(ten,CAO){
+  if(/^mat/.test(ten)){const k=1.3;return {k,vx:195-195/k,vy:112-CAO/k}}       // cận mặt: to hơn, căn giữa, kéo kín tới đáy
+  return {k:1,vx:0,vy:-dyKhung(ten,CAO)};
+}
+function moRongKhung(svg,ten,c,CAO){
+  const m=svg.match(/^<svg class="([^"]*)"[^>]*>([\s\S]*)<\/svg>\s*$/);if(!m)return svg;
+  const cls=m[1],than=m[2],dy=dyKhung(ten,CAO),k=kKhung(ten,CAO),hh=112*k,dd=CAO-dy-hh,id='kh'+(++_soKhung);
+  const P=BANG[c.buoi],dem=c.buoi==='toi',xam=['amu','mua','tuyet','bao'].includes(c.tt);
+  const troi=xam?TROI_XAM[c.buoi][0]:P.t1,ngoai=['tiem','pho','que','den'].includes(ten);
+  const que=ten==='que'||(ten==='den'&&c._diem==='nhaque');
+  const mau={trong:['#EBCDA8','#C9955E'],cuaso:[dem?'#5A3A2A':'#E9CFAE','#6E3A24'],tay:['#C3925F','#C3925F'],matmeo:[dem?'#3E3A44':'#434045','#4A4A50']}[ten]
+    ||(/^mat/.test(ten)?[dem?'#3E2A22':'#8F6E52','#8F6E52']:[troi,que?(dem?'#4A3426':'#C9A070'):P.duong]);
+  let tren=`<rect width="390" height="${dy}" fill="${mau[0]}"/>`,duoi='';
+  if(ngoai&&dem&&!xam) tren+=[[300,10],[330,30],[372,16],[286,40],[352,6],[230,24],[160,8],[60,20],[110,36],[20,8]].map(([x,y],i)=>`<circle class="sao" style="animation-delay:${(i*.41)%3}s" cx="${x}" cy="${y*dy/46}" r="${i%3?.8:1.2}" fill="#FFF3DA"/>`).join('');
+  if(ngoai&&!dem&&!xam&&c.tt!=='gio') tren+=veMay(318,dy*.45+16,.4,c.buoi,0,'may2',0);
+  if(ten==='trong') tren+=`<rect width="390" height="7" fill="#8B4D32"/><rect y="7" width="390" height="3" fill="#A86A44"/>${Array.from({length:8},(_,i)=>`<rect x="${i*52+18}" y="0" width="6" height="10" fill="#6E3A24"/>`).join('')}`+[150,236,330].map(x=>`<path d="M${x} 10 V${dy}" stroke="#5A3322" stroke-width=".6"/><rect x="${x-2}" y="9" width="4" height="2" rx="1" fill="#5A3322"/>`).join('');
+  if(ten==='tay') tren+=Array.from({length:4},(_,i)=>`<rect y="${i*14}" width="390" height="14" fill="${i%2?'#C99A6A':'#C3925F'}"/>`).join('');
+  if(/^mat/.test(ten)) tren+=Array.from({length:7},(_,i)=>`<circle cx="${(i*61+30)%390}" cy="${10+(i*19)%56}" r="${5+i%3*3}" fill="#FFE9B0" opacity=".12"/>`).join('');
+  if(dd>0.5){
+    duoi=`<rect y="${dy+112}" width="390" height="${dd}" fill="${mau[1]}"/>`;
+    if(ten==='trong') duoi+=Array.from({length:20},(_,i)=>`<rect x="${i*20+(i%2?0:0)}" y="${dy+112}" width="10" height="${dd}" fill="#B78450"/>`).join('');
+    else if(ten==='tay') duoi+=Array.from({length:3},(_,i)=>`<rect y="${dy+112+i*14}" width="390" height="14" fill="${i%2?'#C3925F':'#C99A6A'}"/>`).join('');
+    else if(ngoai&&!que){/* mặt đường nối liền, không kẻ vạch */}
+    else if(que) duoi+=Array.from({length:12},(_,i)=>`<ellipse cx="${(i*47)%390}" cy="${dy+112+4+(i*7)%(dd-6)}" rx="3" ry="1" fill="#000" opacity=".08"/>`).join('');
+  }
+  let mua='';
+  if(ngoai&&['mua','bao','tuyet'].includes(c.tt)){const tt=c.tt;
+    mua=`<g clip-path="url(#${id}t)">${lopTT(tt,c.buoi)}</g>`+(dd>0?`<g clip-path="url(#${id}d)"><g transform="translate(0 ${CAO-112})">${lopTT(tt,c.buoi)}</g></g>`:'')}
+  if(/^mat/.test(ten)){const A=anhXaKhung(ten,CAO);
+    return `<svg class="${cls} khungcao" viewBox="0 0 390 ${CAO}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><rect width="390" height="${CAO}" fill="${mau[0]}"/>${tren.replace(/^<rect[^>]*>/,'')}<svg x="0" y="0" width="390" height="${CAO}" viewBox="${A.vx} ${A.vy.toFixed(2)} ${(390/A.k).toFixed(2)} ${(CAO/A.k).toFixed(2)}" preserveAspectRatio="none" overflow="hidden">${than}</svg></svg>`}
+  return `<svg class="${cls} khungcao" viewBox="0 0 390 ${CAO}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}t"><rect width="390" height="${dy}"/></clipPath><clipPath id="${id}d"><rect y="${dy+112}" width="390" height="${Math.max(dd,0)}"/></clipPath></defs>${tren}${duoi}<svg x="0" y="${dy}" width="390" height="${hh}" viewBox="0 0 390 112" preserveAspectRatio="xMidYMax slice" overflow="${k>1?'hidden':'visible'}">${than}</svg>${mua}</svg>`;
 }
 
 // ===== ĐẠO DIỄN =====
@@ -1199,12 +1250,15 @@ class DaoDien{
     const ch=tr.chuong[this.ci],truocCh=tr.chuong[this.ci-1];
     const c=Object.assign({},this.ctx);if(tr.tt)c.tt=tr.tt;if(ch.tt)c.tt=ch.tt;if(c.tt==='bao'&&ch.canh==='tiem')c.tt='mua';
     const canh=this.dungCanh(ch,c);this.onCanh(ch.canh,c,this.ci);
+    const NGUOI_MAT={matship:'ship',matbep:'bep',matbh:'banhang'};
+    if((this.cao||112)!==112&&NGUOI_MAT[ch.canh]){const cc=canhMatNguoiCao(c.buoi,NGUOI_MAT[ch.canh],this.cao);canh.svg=cc.svg;this.ax=Object.assign({gioiX:150},AX_MAT_CAO)}
+    else if((this.cao||112)!==112){c._diem=ch.diem;canh.svg=moRongKhung(canh.svg,ch.canh,c,this.cao);this.ax=anhXaKhung(ch.canh,this.cao)}else this.ax={k:1,vx:0,vy:0};
     const lop=document.createElement('div');lop.style.cssText='position:absolute;inset:0';lop.innerHTML=canh.svg;
     const cu=this.lop;this.lop=lop;
     const doi=()=>{this.el.insertBefore(lop,this.man);if(cu)cu.remove()};
     if(dau||!cu){doi()}
     else if(truocCh&&truocCh.chuyen==='zoom'){
-      const [tx,ty]=truocCh.tam||[.5,.9];lop.style.transformOrigin=`${tx*100}% ${ty*100}%`;
+      let [tx,ty]=truocCh.tam||[.5,.9];if((this.cao||112)!==112){const A=anhXaKhung(truocCh.canh,this.cao);tx=(tx*390-A.vx)*A.k/390;ty=(ty*112-A.vy)*A.k/this.cao}lop.style.transformOrigin=`${tx*100}% ${ty*100}%`;
       this.el.insertBefore(lop,this.man);
       lop.animate([{transform:'scale(3.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:1100,easing:'cubic-bezier(.2,.7,.2,1)'});
       cu.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>cu.remove(),650);
@@ -1303,8 +1357,8 @@ class DaoDien{
     else if(loai==='flash'){g.innerHTML=`<rect class="fx-flash" x="-400" y="-200" width="1200" height="600" fill="#fff"/>`;this.lopFx.appendChild(g);setTimeout(()=>g.remove(),600);return}
     else if(loai==='bongz'&&this.lop){const lop=this.lop;lop.style.transformOrigin=`${x/390*100}% ${(y+2)/112*100}%`;
       lop.animate([{transform:'scale(1)'},{transform:'scale(1.75)',offset:.22},{transform:'scale(1.75)',offset:.82},{transform:'scale(1)'}],{duration:3600,easing:'ease-in-out'});
-      if(this.onThoai){this.onThoai(txt,x/390,y/112,1);return}loai='bong'}
-    else if((loai==='bong'||loai==='nghi')&&this.onThoai){this.onThoai(txt,x/390,y/112,0,loai);return}
+      if(this.onThoai){{const A=this.ax||{k:1,vx:0,vy:0};this.onThoai(txt,(x-A.vx)*A.k/390,(y-A.vy)*A.k/(this.cao||112),1)}return}loai='bong'}
+    else if((loai==='bong'||loai==='nghi')&&this.onThoai){const A=this.ax||{k:1,vx:0,vy:0};let X=(x-A.vx)*A.k;if(A.gioiX)X=Math.min(X,A.gioiX);this.onThoai(txt,X/390,(y-A.vy)*A.k/(this.cao||112),0,loai);return}
     else if(loai==='phao'){const m=R(['#FFD46A','#F48FB1','#8FD3F4','#B5F28A','#FF8A65']);h=`<g class="fx-phao">${Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return `<line x1="0" y1="0" x2="${Math.cos(a)*9}" y2="${Math.sin(a)*9}" stroke="${m}" stroke-width=".9" stroke-linecap="round"/>`}).join('')}<circle r="1.6" fill="#fff"/></g>`;bo=1800}
     else if(loai==='gian') h=`<g class="fx-len"><g transform="translate(5 2)" stroke="#E0463B" stroke-width="1.1" stroke-linecap="round"><path d="M-2.4 -.8 Q-.8 -.8 -.8 -2.4 M2.4 -.8 Q.8 -.8 .8 -2.4 M-2.4 .8 Q-.8 .8 -.8 2.4 M2.4 .8 Q.8 .8 .8 2.4"/></g></g>`;
     else { // bong bóng lời thoại
@@ -1329,7 +1383,7 @@ class DaoDien{
     g.animate([{transform:`translate(${trai?420:-50}px,${y0}px)`},{transform:`translate(${trai?-60:440}px,${y0-8}px)`}],{duration:12000+Math.random()*4000}).onfinish=()=>g.remove();
   }
 }
-const CSS_DIEN=`.canh .fx-phao{animation:phao 1.6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes phao{0%{transform:scale(.1);opacity:1}60%{opacity:1}100%{transform:scale(1.5);opacity:0}}.canh .chim{animation:chim .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes chim{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}`;
+const CSS_DIEN=`.canh.khungcao .may{translate:0 -16px}.canh .fx-phao{animation:phao 1.6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes phao{0%{transform:scale(.1);opacity:1}60%{opacity:1}100%{transform:scale(1.5);opacity:0}}.canh .chim{animation:chim .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes chim{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}`;
 
 // ===== GẮN CẢNH TIỆM VÀO APP (dùng chung Ship / Bếp / Bán hàng) =====
 // Cần nạp trước: canh.js, nhanvat.js, canhphu.js, dien.js (đúng thứ tự này).
@@ -1338,7 +1392,8 @@ const CSS_DIEN=`.canh .fx-phao{animation:phao 1.6s ease-out forwards;transform-b
 //     khung: document.querySelector('#dai-canh'),   // khối chứa dải cảnh (tỉ lệ 390:112)
 //     loiNhac: 'Hà ơi, ngày 19/11 còn chưa chấm công!', // lời nhắc/lời chào ('' = không có)
 //     vai: 'banhang',                               // 'ship' | 'bep' | 'banhang'
-//     troiThat: null                                // tuỳ chọn: 'quang'|'amu'|'gio'|'mua'|'bao'
+//     troiThat: null,                               // tuỳ chọn: 'quang'|'amu'|'gio'|'mua'|'bao'
+//     cao: 183                                      // tuỳ chọn: khung 390×183 (Bán hàng / Bếp). Mặc định 112 (Ship)
 //   });
 //   canh.doiLoiNhac('…');   canh.dung();
 function ganCanhTiem(o){
@@ -1360,7 +1415,8 @@ function ganCanhTiem(o){
 @media (prefers-reduced-motion:reduce){.ct-dai *{animation:none!important;transition:none!important}}`;
     document.head.appendChild(st);
   }
-  const k=o.khung;k.classList.add('ct-dai');k.innerHTML='<div class="ct-san"></div><div class="ct-thoai"></div><div class="ct-loi"></div>';
+  const CAO=o.cao||112;
+  const k=o.khung;k.classList.add('ct-dai');k.style.aspectRatio='390/'+CAO;k.innerHTML='<div class="ct-san"></div><div class="ct-thoai"></div><div class="ct-loi"></div>';
   const san=k.querySelector('.ct-san'),thoai=k.querySelector('.ct-thoai'),loi=k.querySelector('.ct-loi');
   loi.textContent=o.loiNhac||'';
   let hen=0;const hienLoi=s=>{if(!loi.textContent)return;loi.classList.remove('an');clearTimeout(hen);hen=setTimeout(()=>loi.classList.add('an'),s*1000)};
@@ -1368,7 +1424,7 @@ function ganCanhTiem(o){
   const dd=new DaoDien(san,()=>{},(canh,c)=>{
     const toiChu=SANG[canh]||(['sang','trua'].includes(c.buoi)&&!/^mat/.test(canh));
     loi.style.color=toiChu?'#3E2216':'#FFF6EC';loi.style.textShadow=toiChu?'0 1px 3px rgba(255,255,255,.7)':'0 1px 3px rgba(0,0,0,.5)';
-    const canMat=/^mat/.test(canh);loi.classList.toggle('phai',canMat);
+    const canMat=/^mat/.test(canh);loi.classList.toggle('phai',canMat&&CAO===112);   // khung cao: lời chào luôn ở góc trên trái
     if(canh!=='tiem'&&!canMat){clearTimeout(hen);loi.classList.add('an')}
   },(txt,fx,fy,z,kieu)=>{
     const e=document.createElement('div');e.className='ct-tt'+(kieu==='nghi'?' nghi':'');const tach=String(txt).split('|');txt=tach.join(' ');e.textContent=txt;const cu=[...thoai.children];thoai.append(e);
@@ -1378,14 +1434,16 @@ function ganCanhTiem(o){
       for(let i=1;i<w.length-1;i++){if(w.length-i<2)continue;const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const d=Math.abs([...a].length-[...b].length);if(d<diem){diem=d;tot=[a,b]}}
       if(tot){e.textContent='';e.append(tot[0],document.createElement('br'),tot[1])}}
     const W=thoai.clientWidth,H=thoai.clientHeight,ww=e.offsetWidth;const x=fx*W,x2=Math.min(W-ww/2-4,Math.max(ww/2+4,x));
-    e.style.left=x2+'px';e.style.top=Math.max(e.offsetHeight+4,fy*H-2)+'px';e.style.setProperty('--duoi',Math.min(ww-10,Math.max(10,ww/2+(x-x2)))+'px');
+    let top=Math.max(e.offsetHeight+4,fy*H-2);
+    if(CAO!==112&&x2-ww/2<250/390*W&&top-e.offsetHeight<60/CAO*H)top=60/CAO*H+e.offsetHeight+2;   // khung thoại không vào vùng lời chào
+    e.style.left=x2+'px';e.style.top=top+'px';e.style.setProperty('--duoi',Math.min(ww-10,Math.max(10,ww/2+(x-x2)))+'px');
     const r=e.getBoundingClientRect();cu.forEach(q0=>{if(q0.classList.contains('het'))return;const q=q0.getBoundingClientRect();   // câu cũ chồng chỗ → tắt trước
       if(!(r.right<q.left-4||r.left>q.right+4||r.bottom<q.top-2||r.top>q.bottom+2)){q0.classList.add('het');setTimeout(()=>q0.remove(),380)}});
     const ms=Math.min(6000,Math.max(2400,1500+[...txt].length*75));setTimeout(()=>e.classList.add('het'),ms);setTimeout(()=>e.remove(),ms+400);
   });
   k.addEventListener('click',()=>hienLoi(10));
   const ctx=chonBoiCanh(new Date(),o.troiThat||null);ctx.vai=o.vai||'ship';
-  dd.theoGio=true;dd.troiThat=o.troiThat||null;
+  dd.theoGio=true;dd.troiThat=o.troiThat||null;dd.cao=CAO;
   hienLoi(10);dd.chay(ctx,null,true);   // lượt đầu: chỉ chuyện quanh tiệm, lời nhắc giữ 10 giây
   return {doiLoiNhac:t=>{loi.textContent=t||'';hienLoi(10)},dung:()=>{dd.dung();thoai.innerHTML=''},daoDien:dd,ctx,
     datTroi:t=>{o.troiThat=t;dd.troiThat=t;const c=chonBoiCanh(new Date(),t);ctx.tt=c.tt},
