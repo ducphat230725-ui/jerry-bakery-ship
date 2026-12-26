@@ -524,12 +524,12 @@ function canhMatShip(buoi){return canhMatNguoi(buoi,'ship')}
 // Khung cao: nền mờ phủ kín bìa, người to hơn đặt lệch phải, cả người nằm trên nút Check-in
 const AX_MAT_CAO={k:1.3,vx:-69,vy:-4.9};
 function canhMatNguoiCao(buoi,kieu,CAO){
-  const c=canhMatNguoi(buoi,kieu),A=AX_MAT_CAO;
+  const c=canhMatNguoi(buoi,kieu,'thang'),A=AX_MAT_CAO;
   const s=`<g transform="scale(1 ${(CAO/112).toFixed(4)})">${c.nen}</g>
     <svg x="0" y="0" width="390" height="${CAO}" viewBox="${A.vx} ${A.vy} ${(390/A.k).toFixed(2)} ${(CAO/A.k).toFixed(2)}" preserveAspectRatio="none" overflow="hidden">${c.nguoi}<g id="lopNg"></g><g id="lopXe"></g><g id="lopFx"></g></svg>`;
   return {svg:`<svg class="canh tt-canh-ship khungcao" viewBox="0 0 390 ${CAO}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,cua:null};
 }
-function canhMatNguoi(buoi,kieu){
+function canhMatNguoi(buoi,kieu,tay){
   const P=BANG[buoi],dem=buoi==='toi';
   const AOC={ship:'#E07A2F',bep:'#FBF6EE',banhang:'#F3E3C8'}[kieu],AOT={ship:'#C9661E',bep:'#E2D8CA',banhang:'#8B4D32'}[kieu];
   // nền: mặt tiền tiệm bánh nhòe phía sau
@@ -565,7 +565,16 @@ function canhMatNguoi(buoi,kieu){
     <path d="M133 52 q5 -2.4 9 0 M158 52 q5 -2.4 9 0" stroke="#2A1A14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     <ellipse cx="131" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/><ellipse cx="169" cy="67" rx="4.4" ry="2.6" fill="#F29A8A" opacity=".6"/>
     <path d="M141 68 q9 9 18 0" fill="#fff" stroke="#8A3A2A" stroke-width="1.4"/>
-    <g transform="translate(15 2)"><g class="vay-tay" style="transform-origin:189px 106px">
+    ${tay==='thang'?`<g transform="translate(7 0)"><g class="vay-tay" style="transform-origin:190px 108px">
+      <path d="M182 171 V112 L192 86 L204 91 L196 112 V171Z" fill="${AOC}"/>
+      <g transform="translate(201 73) rotate(18) scale(.88)">
+        <rect x="-10" y="-6" width="20" height="20" rx="9" fill="#E8B48A"/>
+        ${[-6.6,-2.2,2.2,6.6].map((x,i)=>`<rect x="${x-2.1}" y="${-17+Math.abs(i-1.5)*1.8}" width="4.2" height="14" rx="2.1" fill="#E8B48A"/>`).join('')}
+        <rect x="-12.4" y="-5" width="4.6" height="13" rx="2.3" fill="#E8B48A" transform="rotate(-30 -9 6)"/>
+        <path d="M-5 9 q5 2.6 10 0" stroke="#C98B65" stroke-width=".9" fill="none"/>
+      </g>
+      <rect x="190" y="84" width="16" height="7" rx="3.5" fill="${AOT}" transform="rotate(22 198 87.5)"/>
+    </g></g>`:`    <g transform="translate(15 2)"><g class="vay-tay" style="transform-origin:189px 106px">
       <path d="M182 171 V112 Q184 98 192 86 L204 91 Q197 101 196 112 V171Z" fill="${AOC}"/><path d="M182 171 V112 Q184 98 192 86" stroke="${AOT}" stroke-width=".8" fill="none" opacity=".6"/>
       <g transform="translate(201 73) rotate(10) scale(.88)">
         <rect x="-10" y="-6" width="20" height="20" rx="9" fill="#E8B48A"/>
@@ -574,7 +583,7 @@ function canhMatNguoi(buoi,kieu){
         <path d="M-5 9 q5 2.6 10 0" stroke="#C98B65" stroke-width=".9" fill="none"/>
       </g>
       <rect x="191" y="84" width="16" height="7" rx="3.5" fill="${AOT}" transform="rotate(22 199 87)"/>
-    </g></g>
+    </g></g>`}
    </g>`;
   const s=nen+nguoi;
   return {svg:mo(s,'canh-ship'),cua:null,nen,nguoi};

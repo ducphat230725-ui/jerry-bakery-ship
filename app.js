@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226e
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226g
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -3815,6 +3815,14 @@ window.DA_DEN_CUOI=1;
   chuyenTab=function(t){var r=goc.apply(this,arguments);try{if(typeof LD!=='undefined'&&LD.laLD&&LD.laLD()){if(canh)canh.dung()}else if(t==='nha')batDau();else if(canh)canh.dung()}catch(e){}return r};
   var kt=setInterval(function(){var a=document.getElementById('manApp');
     if(a&&!a.classList.contains('an')&&tab==='nha'&&lc.textContent&&!(typeof LD!=='undefined'&&LD.laLD&&LD.laLD())){clearInterval(kt);batDau()}},400);
+  /* Ra ngoài app ≥ 15 giây rồi quay lại: lời chào mới + câu chuyện mới */
+  var luc=0;document.addEventListener('visibilitychange',function(){try{
+    if(document.hidden){luc=Date.now();return}
+    if(!canh||!luc||Date.now()-luc<15000)return;luc=0;
+    if(tab!=='nha'||(typeof LD!=='undefined'&&LD.laLD&&LD.laLD()))return;
+    try{if(typeof D!=='undefined'&&D&&D.nv)lc.textContent=chonLoiChao()}catch(e){}
+    canh.batLai();
+  }catch(e){}});
 }catch(e){}})();
 
 /* ===== Cảnh tiệm cho Lãnh đạo / Kế toán (trang Hôm nay, trên thanh trượt tuần) ===== */
@@ -3822,17 +3830,54 @@ window.DA_DEN_CUOI=1;
   var tld=document.getElementById('tabLD'),lc=document.getElementById('loiChao');
   if(!tld||!lc||typeof ganCanhTiem!=='function')return;
   var el=document.createElement('div');el.id='daiCanhLD';el.style.cssText='background:#52301F';
-  var canh=null,cu='',chay=false;
-  function chao(){return ''} /* Lãnh đạo / Kế toán: bỏ lời chào, chỉ để cảnh */
+  var canh=null,cu='',chay=false,vaiCu=null;
+  /* Lời chào riêng cho Lãnh đạo / Kế toán (không dùng lời chào shipper).
+     Muốn tự thêm câu: trang Lời chúc trong Sheet, nhóm ld_sang / ld_trua / ld_chieu / ld_toi / ld_dacbiet, kt_… tương tự. */
+  var CHAO={
+    lanh_dao:{
+      sang:['Chào buổi sáng! Chúc anh/chị một ngày điều hành suôn sẻ.','Buổi sáng tốt lành, tiệm đã sẵn sàng đón khách!','Bánh mới ra lò, cả đội đã vào ca rồi ạ!'],
+      trua:['Chúc anh/chị bữa trưa ngon miệng!','Giữa ngày rồi, mọi việc vẫn đang chạy đều ạ!'],
+      chieu:['Buổi chiều thuận lợi, chúc tiệm đông khách!','Chiều nay đơn vẫn về đều, cả đội đang cố gắng!'],
+      toi:['Cảm ơn anh/chị vì một ngày dẫn dắt cả đội!','Tối rồi, anh/chị nghỉ ngơi thật tốt nhé!'],
+      thu2:['Tuần mới, chúc Jerry Bakery thêm nhiều khách mới!'],
+      cuoituan:['Cuối tuần vui vẻ, tiệm vẫn chạy đều nhờ cả đội!'],
+      cuoithang:['Cuối tháng rồi, bảng lương sắp được gửi lên duyệt ạ.']},
+    ke_toan:{
+      sang:['Chào buổi sáng, chúc kế toán một ngày sổ sách gọn gàng!','Cà phê sáng rồi bắt đầu đối soát nhé!','Buổi sáng tốt lành, số liệu hôm nay chắc chắn khớp!'],
+      trua:['Nghỉ trưa chút đã, sổ sách để chiều tính tiếp!','Ăn trưa ngon miệng nhé kế toán!'],
+      chieu:['Chiều nhẹ nhàng, chốt việc gọn trước giờ về nhé!','Chiều rồi, xem nốt các mục chờ duyệt nhé!'],
+      toi:['Muộn rồi, kế toán nghỉ ngơi sớm nhé!','Cảm ơn kế toán vì một ngày làm việc chăm chỉ!'],
+      thu2:['Đầu tuần mới, chúc mọi con số đều đẹp!'],
+      cuoituan:['Cuối tuần rồi, sổ sách để thứ Hai tính tiếp nhé!'],
+      cuoithang:['Cuối tháng rồi, cố lên kế toán, sắp chốt lương!','Mùa chốt sổ đến rồi, ăn miếng bánh lấy sức nhé!'],
+      ngayluong:['Hôm nay ngày lương, cảm ơn kế toán đã lo chu đáo!']}};
+  function chao(){try{
+    var v=D.nv.vaiTro==='ke_toan'?'ke_toan':'lanh_dao',bo=CHAO[v],tien=v==='ke_toan'?'kt_':'ld_';
+    var h=+String(D.gioNay||'').slice(0,2),n=String(D.homNay||''),dd=+n.slice(8),t=n?new Date(n+'T00:00:00').getDay():-1;
+    var buoi=h>=5&&h<10?'sang':h>=10&&h<13?'trua':h>=13&&h<17?'chieu':'toi';
+    var kho={};(D.loiChao||[]).forEach(function(x){(kho[x.k]=kho[x.k]||[]).push(x.c)});
+    function lay(k){return (kho[tien+k]&&kho[tien+k].length)?kho[tien+k]:bo[k]}
+    var db=[];if(t===1)db.push('thu2');if(t===0||t===6)db.push('cuoituan');if(dd>=28||dd<=3)db.push('cuoithang');if(v==='ke_toan'&&[5,7,10].indexOf(dd)>=0)db.push('ngayluong');
+    if(kho[tien+'dacbiet'])db.push('dacbiet');
+    db=db.filter(function(k){return lay(k)});
+    var k=db.length&&Math.random()<0.4?db[Math.floor(Math.random()*db.length)]:buoi,a=lay(k)||bo[buoi];
+    return a[Math.floor(Math.random()*a.length)];
+  }catch(e){return 'Chúc anh/chị một ngày làm việc tốt lành!'}}
   function gan(){try{
     var cho=document.getElementById('choCanhLD'),hien=cho&&!tld.classList.contains('an');
     if(!hien){if(canh&&chay){canh.dung();chay=false}return}
     if(el.parentNode!==cho)cho.appendChild(el);
-    if(!canh){cu=chao();canh=ganCanhTiem({khung:el,loiNhac:cu,vai:'ship',troiThat:window.__troiHN||null});chay=true;document.body.classList.add('coCanhLD');
+    if(!canh){cu=chao();vaiCu=D&&D.nv&&D.nv.vaiTro;canh=ganCanhTiem({khung:el,loiNhac:cu,vai:'ship',troiThat:window.__troiHN||null});chay=true;document.body.classList.add('coCanhLD');
       if(!window.__troiHN&&typeof layTroiThat==='function')layTroiThat(21.0285,105.8542).then(function(t){if(t){window.__troiHN=t;canh.datTroi(t)}});return}
     if(!chay){canh.batLai();chay=true}
-    var t=chao();if(t!==cu){cu=t;canh.doiLoiNhac(t)}
+    var v=D&&D.nv&&D.nv.vaiTro;if(v!==vaiCu){vaiCu=v;cu=chao();canh.doiLoiNhac(cu)}
+
   }catch(e){document.body.classList.remove('coCanhLD');el.style.display='none'}}
   new MutationObserver(gan).observe(tld,{childList:true,attributes:true,attributeFilter:['class']});
+  var luc=0;document.addEventListener('visibilitychange',function(){try{
+    if(document.hidden){luc=Date.now();return}
+    if(!canh||!chay||!luc||Date.now()-luc<15000)return;luc=0;
+    cu=chao();canh.doiLoiNhac(cu);canh.batLai();
+  }catch(e){}});
   gan();
 }catch(e){}})();
