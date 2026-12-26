@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226g
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226h
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -3880,4 +3880,31 @@ window.DA_DEN_CUOI=1;
     cu=chao();canh.doiLoiNhac(cu);canh.batLai();
   }catch(e){}});
   gan();
+}catch(e){}})();
+
+/* ===== Nút Tuyến ship =====
+   Link do máy chủ tạo theo tài khoản (shipper: 'ship'; quản lý, kế toán, lãnh đạo: 'ql'), hạn 24 giờ, không lưu, không ghi nhật ký.
+   Chỉ hiện ở Trang chủ; ẩn khi đang mở hộp thoại; đang kéo thì thu nhỏ và mờ, dừng kéo thì hiện lại. */
+;(function(){try{
+  var a=document.getElementById('nutTuyen'),tn=document.getElementById('tabNha'),tl=document.getElementById('tabLD');if(!a)return;
+  var st=document.createElement('style');
+  st.textContent='#nutTuyen{transition:transform .25s ease,opacity .25s ease;transform-origin:50% 100%}#nutTuyen.keo{transform:scale(.72);opacity:.45}#nutTuyen.keo>span:last-child{opacity:0}';
+  document.head.appendChild(st);
+  function coHop(){var ds=document.querySelectorAll('[id$="Nen"]');for(var i=0;i<ds.length;i++){var e=ds[i];if(!e.classList.contains('an')&&getComputedStyle(e).display!=='none')return true}return false}
+  function oTrangChu(){
+    if(typeof LD!=='undefined'&&LD.laLD&&LD.laLD())return !!document.getElementById('choCanhLD')&&tl&&!tl.classList.contains('an');
+    return tab==='nha';
+  }
+  function cn(){try{
+    var link=(typeof D!=='undefined'&&D&&D.tuyenShip)||'',tc=oTrangChu();
+    var ok=!!link&&tc&&!coHop();
+    a.classList.toggle('an',!ok);if(ok)a.href=link;else a.removeAttribute('href');
+    var pad=(!!link&&tc)?'100px':'';
+    if(tn&&tn.style.paddingBottom!==pad&&!(typeof LD!=='undefined'&&LD.laLD&&LD.laLD()))tn.style.paddingBottom=pad;
+    if(tl){var c=document.getElementById('choCanhLD'),cuoi=tl.lastElementChild;if(cuoi&&c){if(cuoi.style.marginBottom!==(pad?'100px':''))cuoi.style.marginBottom=pad?'100px':''}}
+  }catch(e){}}
+  var g1=chuyenTab;chuyenTab=function(){var r=g1.apply(this,arguments);cn();return r};
+  var g2=veHienTai;veHienTai=function(){var r=g2.apply(this,arguments);cn();return r};
+  var hen=null;document.addEventListener('scroll',function(){a.classList.add('keo');clearTimeout(hen);hen=setTimeout(function(){a.classList.remove('keo')},350)},true);
+  setInterval(cn,500);
 }catch(e){}})();
