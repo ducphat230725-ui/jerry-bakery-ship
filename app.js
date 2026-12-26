@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226h
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226j
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
