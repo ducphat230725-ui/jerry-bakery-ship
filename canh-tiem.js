@@ -1176,8 +1176,25 @@ const TY_LE_VAI={
 const NGAY_LUONG={ship:7,bep:5,banhang:10}; // ±1 ngày: ưu tiên chuyện nhận lương 60%
 function chonTruyen(ctx,truoc,chiTiem){
   const vai=ctx.vai||'ship';
-  const ok=TRUYEN.filter(t=>(!t.dk||t.dk(ctx))&&(!t.vai||t.vai.includes(vai))&&t.id!==truoc&&(!chiTiem||t.chuong.length===1));
-  if(chiTiem){const uu=ok.filter(t=>t.nhom===vai||t.nhom==='ghen'||t.nhom===ctx.dip||(vai==='ship'&&t.nhom==='ship'));return R(uu.length&&Math.random()<.7?uu:ok)}
+  if(chiTiem){
+    // Câu chuyện mở đầu mỗi lần mở app (người dùng thường chỉ ở trang chủ vài giây):
+    // không trùng câu mở đầu lần trước (nhớ trên máy); ưu tiên "Một ngày của…", dịp lễ, chuyện nghề,
+    // nhưng vẫn chừa khoảng 40% cho chuyện đời thường ngẫu nhiên (kể cả drama) để luôn có bất ngờ.
+    let cu='';try{cu=localStorage.getItem('jerryCanhDau_'+vai)||''}catch(e){}
+    const MN={ship:'motngay',bep:'motngaybep',banhang:'motngaybh'}[vai];
+    const hop=TRUYEN.filter(t=>(!t.dk||t.dk(ctx))&&(!t.vai||t.vai.includes(vai))&&t.id!==truoc&&t.id!==cu);
+    const mot=hop.filter(t=>t.chuong.length===1), r=Math.random();
+    let t=null;
+    if(Math.abs((ctx.ngay||0)-NGAY_LUONG[vai])<=1&&Math.random()<.6){const l=hop.filter(t=>t.nhom==='luong'&&TIEP[t.id]);if(l.length)t=R(l)}
+    const coDip=!!ctx.dip&&mot.some(t=>t.nhom===ctx.dip), mN=coDip?.48:.30;
+    if(!t&&r<.30)t=hop.find(t=>t.id===MN);
+    if(!t&&coDip&&r>=.30&&r<.48)t=R(mot.filter(t=>t.nhom===ctx.dip));
+    if(!t&&r>=mN&&r<(coDip?.62:.58)){const n=mot.filter(t=>t.nhom===vai||t.nhom==='ship');if(n.length)t=R(n)} // chuyện nghề: của bộ phận + nghề ship (Bếp, Bán hàng cũng thấy)
+    if(!t)t=R(mot.filter(t=>t.nhom!=='luong'&&t.nhom!==ctx.dip))||R(mot);
+    try{localStorage.setItem('jerryCanhDau_'+vai,t.id)}catch(e){}
+    return t;
+  }
+  const ok=TRUYEN.filter(t=>(!t.dk||t.dk(ctx))&&(!t.vai||t.vai.includes(vai))&&t.id!==truoc);
   const dip=ok.filter(t=>t.nhom===ctx.dip);
   if(Math.abs((ctx.ngay||0)-NGAY_LUONG[vai])<=1&&Math.random()<.6){const l=ok.filter(t=>t.nhom==='luong'&&TIEP[t.id]);if(l.length)return R(l)}
   if(dip.length&&Math.random()<.45)return R(dip);
