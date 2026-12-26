@@ -236,8 +236,8 @@ button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
 .thuBang button{border:1px solid #2B1A10;background:#FFF6DB;border-radius:999px;font:700 11px 'Be Vietnam Pro',system-ui,sans-serif;padding:2px 8px;cursor:pointer}
 </style>
 <script>(function(){function d(){var st=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!st||window.innerWidth>window.innerHeight)return;document.documentElement.style.setProperty('--manH',screen.height+'px')}d();addEventListener('orientationchange',function(){setTimeout(d,300)})})()</script>
-<script src="cauhinh.js?v=20261226j"></script>
-<script src="ketnoi.js?v=20261226j"></script>
+<script src="cauhinh.js?v=20261226k"></script>
+<script src="ketnoi.js?v=20261226k"></script>
 </head><body>
 
 
@@ -370,7 +370,7 @@ button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
     <div id="xmNoi" style="width:100%;background:#FFFBF5;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px"></div>
   </div>
   <div id="xemAnh" class="an" onclick="this.classList.add('an')" style="position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px"><img id="xemAnhImg" alt="Ảnh trao đổi" style="max-width:100%;max-height:100%;border-radius:8px"><button type="button" aria-label="Đóng" style="position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer">✕</button></div>
-  <a id="nutTuyen" class="an" target="_blank" rel="noopener" aria-label="Mở Tuyến ship" style="position:absolute;right:14px;bottom:calc(71px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none"><span style="width:54px;height:54px;border-radius:50%;background:#1F8A5B;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,60,40,.35);border:2px solid #FBF3E8"><svg aria-hidden="true" width="33" height="28" viewBox="0 0 48 40"><path d="M7 32 L18.5 24 L27 31 L40 23" fill="none" stroke="#C9A06A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="32" r="3.6" fill="#FFB300"/><circle cx="40" cy="23" r="3.6" fill="#FFB300"/><path d="M24 3 C16.3 3 11.5 8.6 11.5 15.2 C11.5 23 24 35 24 35 C24 35 36.5 23 36.5 15.2 C36.5 8.6 31.7 3 24 3Z" fill="#FFF6EC"/><circle cx="24" cy="15" r="6.2" fill="#D9560E"/></svg></span><span style="font-size:10.5px;font-weight:700;color:#fff;background:rgba(31,138,91,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:2px 8px;border-radius:9px;text-shadow:0 1px 2px rgba(0,0,0,.25)">Tuyến ship</span></a>
+  <a id="nutTuyen" class="an" target="_blank" rel="noopener" aria-label="Mở Tuyến ship" style="position:absolute;right:14px;bottom:71px;z-index:30;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none"><span style="width:54px;height:54px;border-radius:50%;background:#1F8A5B;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,60,40,.35);border:2px solid #FBF3E8"><svg aria-hidden="true" width="33" height="28" viewBox="0 0 48 40"><path d="M7 32 L18.5 24 L27 31 L40 23" fill="none" stroke="#C9A06A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="32" r="3.6" fill="#FFB300"/><circle cx="40" cy="23" r="3.6" fill="#FFB300"/><path d="M24 3 C16.3 3 11.5 8.6 11.5 15.2 C11.5 23 24 35 24 35 C24 35 36.5 23 36.5 15.2 C36.5 8.6 31.7 3 24 3Z" fill="#FFF6EC"/><circle cx="24" cy="15" r="6.2" fill="#D9560E"/></svg></span><span style="font-size:10.5px;font-weight:700;color:#fff;background:rgba(31,138,91,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:2px 8px;border-radius:9px;text-shadow:0 1px 2px rgba(0,0,0,.25)">Tuyến ship</span></a>
   <nav class="nav" id="nav">
     <a data-tab="nha" class="on"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span id="chamNha" class="an" aria-label="Có thông báo mới" style="position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#D93B2B;border:2px solid #FFFBF5"></span>Trang chủ</a>
     <a data-tab="cham"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Chấm công</a>
@@ -395,7 +395,7 @@ var LOI_DAU='';window.onerror=function(msg,src,dong){if(!LOI_DAU)LOI_DAU=msg+(do
 setTimeout(function(){if(!window.DA_DEN_CUOI)baoLoiTai(window.DA_PHAN1?'Đã tải phần 1 nhưng phần 2 (Index2) lỗi'+(LOI_DAU?': '+LOI_DAU:'')+'. Có thể còn sót đoạn code cũ, hãy xóa hết rồi dán lại':'Index.html bị dán thiếu đoạn cuối'+(LOI_DAU?' ('+LOI_DAU+')':'')+'. Hãy xóa hết rồi dán lại, kiểm tra dòng cuối');},8000);
 window.addEventListener('unhandledrejection',function(e){baoLoiTai(String(e.reason))});
 </script>
-<script src="canh-tiem.js?v=20261226j"></script>
-<script src="app.js?v=20261226j"></script>
+<script src="canh-tiem.js?v=20261226k"></script>
+<script src="app.js?v=20261226k"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body></html>
