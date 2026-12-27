@@ -1005,7 +1005,7 @@ them('motngaybep','Một ngày của thợ bánh','bep',[
   {canh:'trong',xay:st=>{
     const t=st.ng(Object.assign({sau:1},THO),0).tu(228,{f:1}).fx('bong','Bật lò nướng nào!').cho(2).den(196,34).dat({f:-1}).fx('bong','Nhào bột… nhào… nhào…').cho(2.4)
       .den(228,34).dat({f:1}).cho(.6).dat({cam:'khay'}).fx('bong','Mẻ bánh đầu tiên ra lò!').cho(2.4).den(204,34).dat({f:-1})
-      .fx('bong','Hôm nay có mini gato, crepe, burnt cheese, mousse và tiramisu!').cho(5.6);
+      .fx('bong','Hôm nay có mini gato,|crepe và tiramisu!').cho(4);
     st.ng(Object.assign({sau:1},NVBH),t.t).tu(300,{f:-1}).fx('bong','Thơm quá chị ơi!');t.cat(3)}},
   {canh:'tay',dai:5.6,xay:st=>st.fxAt(2.6,310,34,'bong','Bánh ngon đã đến tay bán hàng rồi!')},
   {canh:'tiem',xay:st=>{st.ng(THO,0).tu(CUA,{a:0}).hien().den(270).dat({f:1}).fx('bong','Kết thúc ngày làm việc!').cho(1.8).fx('tim').cho(.4).fx('bong','Mai lại nướng bánh ngon nhé!').cho(2).dat({f:0}).den(-30)}}
@@ -1411,6 +1411,48 @@ class DaoDien{
 }
 const CSS_DIEN=`.canh.khungcao .may{translate:0 -16px}.canh .fx-phao{animation:phao 1.6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes phao{0%{transform:scale(.1);opacity:1}60%{opacity:1}100%{transform:scale(1.5);opacity:0}}.canh .chim{animation:chim .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes chim{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}`;
 
+// ===== Khung thoại (dùng chung: app gắn bằng ganCanhTiem, bản xem thử, app nào tự vẽ khung thoại cũng gọi được) =====
+// thoai: lớp HTML phủ trên cảnh; fx, fy: vị trí người nói (0–1); CAO: 112 hoặc 183; cls: lớp CSS của khung.
+// Câu chồng lên câu cũ: câu cũ đã đọc kịp thì tắt; chưa đọc kịp thì xếp câu mới ngay trên câu cũ (trên–dưới); hết chỗ thì đợi câu cũ đọc xong.
+function hienThoai(thoai,txt,fx,fy,kieu,CAO,cls){
+    CAO=CAO||112;cls=cls||'ct-tt';
+    const e=document.createElement('div');e.className=cls+(kieu==='nghi'?' nghi':'');const tach=String(txt).split('|');txt=tach.join(' ');e.textContent=txt;const cu=[...thoai.children].filter(q=>q.classList.contains(cls));thoai.append(e);
+
+    const maxW=thoai.clientWidth*.62;
+    if(tach.length>1){e.textContent='';e.append(tach[0],document.createElement('br'),tach.slice(1).join(' '))}
+    else if(e.offsetWidth>maxW){const w=txt.split(' ');let tot=null,diem=1e9;   // chia 2 dòng cân nhau, dòng 2 ≥ 2 chữ
+      for(let i=1;i<w.length-1;i++){if(w.length-i<2)continue;const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const d=Math.abs([...a].length-[...b].length);if(d<diem){diem=d;tot=[a,b]}}
+      if(tot){e.textContent='';e.append(tot[0],document.createElement('br'),tot[1])}}
+    const W=thoai.clientWidth,H=thoai.clientHeight,ww=e.offsetWidth;const x=fx*W,x2=Math.min(W-ww/2-4,Math.max(ww/2+4,x));
+    let top=Math.max(e.offsetHeight+4,fy*H-2);
+    if(CAO!==112&&x2-ww/2<250/390*W&&top-e.offsetHeight<60/CAO*H)top=60/CAO*H+e.offsetHeight+2;   // khung thoại không vào vùng lời chào
+    // Câu nói chồng lên câu cũ: câu cũ đã đọc kịp (hoặc cùng người nói, câu rất ngắn) thì tắt câu cũ;
+    // câu cũ chưa đọc kịp thì đặt câu mới sang bên cạnh, đuôi vẫn chỉ về người nói; hết chỗ thì đợi câu cũ đọc xong mới hiện.
+    const now=performance.now(),docKip=t=>1000+[...t].length*55,ms=Math.min(6000,Math.max(2400,1500+[...txt].length*75));
+    const dat=(L)=>{e.style.left=L+'px';e.style.top=top+'px';e.style.setProperty('--duoi',Math.min(ww-10,Math.max(10,ww/2+(x-L)))+'px')};
+    const hh=e.offsetHeight,chong=(L,q,T)=>{T=T==null?top:T;return !(L+ww/2<q.l-6||L-ww/2>q.r+6||T<q.t-2||T-hh>q.b+2)};
+    const song=cu.filter(q0=>!q0.classList.contains('het')).map(q0=>({q0,l:q0.offsetLeft-q0.offsetWidth/2,r:q0.offsetLeft+q0.offsetWidth/2,b:q0.offsetTop,t:q0.offsetTop-q0.offsetHeight,
+      xong:now-(q0._t0||0)>=(q0._doc||0)||(Math.abs((q0._ax||-99)-x)<10&&[...(q0._txt||'')].length<=4)}));
+    const tat=q=>{q.q0.classList.add('het');setTimeout(()=>q.q0.remove(),380)};
+    song.filter(q=>q.xong&&chong(x2,q)).forEach(tat);
+    const con=song.filter(q=>!q.xong);
+    let L=x2;
+    if(con.some(q=>chong(L,q))){
+      // 1) xếp lên trên câu cũ nếu còn chỗ (đuôi vẫn đúng người nói); 2) sang bên cạnh, ưu tiên phía người nói
+      const tren=Math.min(...con.filter(q=>chong(x2,q)).map(q=>q.t))-4;
+      // Chỉ xếp chồng trên–dưới, sát câu cũ (không đặt câu ở góc khác, xa người nói). Không đủ chỗ thì đợi câu cũ đọc xong.
+      if(tren-hh>=2&&!(CAO!==112&&x2-ww/2<250/390*W&&tren-hh<60/CAO*H)&&!con.some(q=>chong(x2,q,tren)))top=tren;
+      else L=null;
+    }
+    const hien=()=>{e._t0=performance.now();e._doc=docKip(txt);e._ax=x;e._txt=txt;e.style.visibility='';setTimeout(()=>e.classList.add('het'),ms);setTimeout(()=>e.remove(),ms+400)};
+    if(L!=null){dat(L);hien()}
+    else{   // không còn chỗ: đợi câu cũ đọc xong
+      dat(x2);e.style.visibility='hidden';
+      const cho=Math.max(...con.map(q=>(q.q0._t0||0)+(q.q0._doc||0)-now),0);
+      setTimeout(()=>{con.forEach(q=>{if(q.q0.isConnected&&!q.q0.classList.contains('het'))tat(q)});hien()},Math.min(cho,2500));
+    }
+}
+
 // ===== GẮN CẢNH TIỆM VÀO APP (dùng chung Ship / Bếp / Bán hàng) =====
 // Cần nạp trước: canh.js, nhanvat.js, canhphu.js, dien.js (đúng thứ tự này).
 // Dùng:
@@ -1452,20 +1494,7 @@ function ganCanhTiem(o){
     loi.style.color=toiChu?'#3E2216':'#FFF6EC';loi.style.textShadow=toiChu?'0 1px 3px rgba(255,255,255,.7)':'0 1px 3px rgba(0,0,0,.5)';
     const canMat=/^mat/.test(canh);loi.classList.toggle('phai',canMat&&CAO===112);   // khung cao: lời chào luôn ở góc trên trái
     if(canh!=='tiem'&&!canMat){clearTimeout(hen);loi.classList.add('an')}
-  },(txt,fx,fy,z,kieu)=>{
-    const e=document.createElement('div');e.className='ct-tt'+(kieu==='nghi'?' nghi':'');const tach=String(txt).split('|');txt=tach.join(' ');e.textContent=txt;const cu=[...thoai.children];thoai.append(e);
-    const maxW=thoai.clientWidth*.62;
-    if(tach.length>1){e.textContent='';e.append(tach[0],document.createElement('br'),tach.slice(1).join(' '))}
-    else if(e.offsetWidth>maxW){const w=txt.split(' ');let tot=null,diem=1e9;   // chia 2 dòng cân nhau, dòng 2 ≥ 2 chữ
-      for(let i=1;i<w.length-1;i++){if(w.length-i<2)continue;const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const d=Math.abs([...a].length-[...b].length);if(d<diem){diem=d;tot=[a,b]}}
-      if(tot){e.textContent='';e.append(tot[0],document.createElement('br'),tot[1])}}
-    const W=thoai.clientWidth,H=thoai.clientHeight,ww=e.offsetWidth;const x=fx*W,x2=Math.min(W-ww/2-4,Math.max(ww/2+4,x));
-    let top=Math.max(e.offsetHeight+4,fy*H-2);
-    if(CAO!==112&&x2-ww/2<250/390*W&&top-e.offsetHeight<60/CAO*H)top=60/CAO*H+e.offsetHeight+2;   // khung thoại không vào vùng lời chào
-    e.style.left=x2+'px';e.style.top=top+'px';e.style.setProperty('--duoi',Math.min(ww-10,Math.max(10,ww/2+(x-x2)))+'px');
-    const r=e.getBoundingClientRect();cu.forEach(q0=>{if(q0.classList.contains('het'))return;const q=q0.getBoundingClientRect();   // câu cũ chồng chỗ → tắt trước
-      if(!(r.right<q.left-4||r.left>q.right+4||r.bottom<q.top-2||r.top>q.bottom+2)){q0.classList.add('het');setTimeout(()=>q0.remove(),380)}});
-    const ms=Math.min(6000,Math.max(2400,1500+[...txt].length*75));setTimeout(()=>e.classList.add('het'),ms);setTimeout(()=>e.remove(),ms+400);
+  },(txt,fx,fy,z,kieu)=>{hienThoai(thoai,txt,fx,fy,kieu,CAO,'ct-tt');
   });
   k.addEventListener('click',()=>hienLoi(10));
   const ctx=chonBoiCanh(new Date(),o.troiThat||null);ctx.vai=o.vai||'ship';

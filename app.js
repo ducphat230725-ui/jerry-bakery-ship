@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261227a
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261228f
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -2460,7 +2460,7 @@ function veToi(){
         <div style="font-size:12px;color:#7A6250">Không dùng dãy dễ đoán như 123456, 000000 hay ngày sinh. Mật khẩu mới được lưu ngay vào file quản lý.</div>
         <div id="mkLoi" style="font-size:13px;font-weight:600;color:#B3261E"></div>
         <div style="display:flex;gap:8px"><button type="button" class="btn bs" style="flex:1" onclick="moMK=false;veToi()">Hủy</button><button type="button" class="btn bp" style="flex:1" onclick="doiMK()">Lưu mật khẩu</button></div></div>`
-      :'<div style="font-size:12.5px;color:#7A6250">6 số. Quên mật khẩu, nhờ kế toán đặt lại.</div>'}${D.nv.vaiTro==='ke_toan'&&typeof CMK!=='undefined'?CMK.the():''}</section>
+      :'<div style="font-size:12.5px;color:#7A6250">6 số. Quên mật khẩu, nhờ kế toán đặt lại.</div>'}${D.nv.vaiTro==='ke_toan'&&typeof CMK!=='undefined'?CMK.the():''}${D.nv.vaiTro==='ke_toan'&&typeof LXKT!=='undefined'?LXKT.the():''}</section>
     <button type="button" class="btn" style="min-height:50px;border-radius:14px;border:1.5px solid #D9C4A8;background:#FFFBF5;color:#A3231A;font-weight:700;font-size:15px" onclick="dangXuat()">Đăng xuất</button>
   </div>`;
   $('noiToi').innerHTML=h;
@@ -3697,6 +3697,115 @@ return{s:n=>S[n]||''}})();
 function fireworks(){let h='';const cols=['#F2C14E','#E5372A','#4FB286','#5B73C9','#F7A04B','#E86FA0'];for(let k=0;k<5;k++){const cx=10+Math.random()*80,cy=10+Math.random()*50;for(let i=0;i<14;i++){const an=i/14*Math.PI*2;h+='<i class="fw" style="left:'+cx+'%;top:'+cy+'%;background:'+cols[(i+k)%6]+';--dx:'+Math.round(Math.cos(an)*80)+'px;--dy:'+Math.round(Math.sin(an)*80)+'px;animation-delay:'+(k*.3)+'s"></i>'}}return h}
 const BAO='<svg viewBox="0 0 60 80" width="70" aria-hidden="true"><rect x="4" y="4" width="52" height="72" rx="8" fill="#D62C1F"/><path d="M4 22q26 18 52 0" fill="#B5221A"/><circle cx="30" cy="36" r="10" fill="#F2C14E"/><text x="30" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#B5221A">福</text></svg>';
 
+/* ===== Quẻ đầu năm TỰ ĐỘNG theo từng năm âm lịch =====
+   Mỗi năm tự tính: can chi, mệnh (nạp âm) của năm; quan hệ tuổi (con giáp) của từng người với năm
+   (năm tuổi, tam hợp, lục hợp, xung, hại, tứ hành xung, bình), quan hệ ngũ hành mệnh người ↔ mệnh năm,
+   thần số học năm cá nhân. Lời quẻ chọn từ kho câu theo mức (Đại cát · Cát · Bình · Cẩn trọng),
+   cố định cho mỗi người trong một năm (mở lại vẫn ra đúng quẻ đó), sang năm tự đổi.
+   Viết theo hướng tốt nhưng có lời khuyên thật, không tung hô. Chỉ để vui đầu năm. */
+const QUE_TD=(()=>{
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const CON={'Tý':'Chuột','Sửu':'Trâu','Dần':'Hổ','Mão':'Mèo','Thìn':'Rồng','Tỵ':'Rắn','Ngọ':'Ngựa','Mùi':'Dê','Thân':'Khỉ','Dậu':'Gà','Tuất':'Chó','Hợi':'Lợn'};
+const NAPAM=['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc',
+ 'Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim',
+ 'Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+const SINH={Kim:'Thủy',Thủy:'Mộc',Mộc:'Hỏa',Hỏa:'Thổ',Thổ:'Kim'}, KHAC={Kim:'Mộc',Mộc:'Thổ',Thổ:'Thủy',Thủy:'Hỏa',Hỏa:'Kim'};
+const LUC_HOP=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]], LUC_HAI=[[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+const cap=(ds,a,b)=>ds.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+
+function namAm(y){const i=((y-4)%60+60)%60,mang=NAPAM[Math.floor(i/2)];return {nam:y,i,can:CAN[i%10],chi:CHI[i%12],mang,hanh:mang.split(' ').pop()}}
+
+/* Quan hệ con giáp người ↔ năm */
+function quanHeChi(cn,cy){
+  const a=CHI.indexOf(cn),b=CHI.indexOf(cy),d=(a-b+12)%12;
+  if(d===0)return 'tuoi';
+  if(d===6)return 'xung';
+  if(d===4||d===8)return 'tamhop';
+  if(cap(LUC_HOP,a,b))return 'luchop';
+  if(cap(LUC_HAI,a,b))return 'hai';
+  if(d===3||d===9)return 'tuxung';
+  return 'binh';
+}
+/* Quan hệ ngũ hành mệnh người ↔ mệnh năm */
+function quanHeHanh(hn,hy){
+  if(hn===hy)return 'hoa';
+  if(SINH[hy]===hn)return 'duocsinh';   // năm sinh mình
+  if(SINH[hn]===hy)return 'sinhra';     // mình sinh năm
+  if(KHAC[hn]===hy)return 'khacnam';    // mình khắc năm
+  return 'bikhac';                       // năm khắc mình
+}
+const DIEM_CHI={tamhop:3,luchop:3,binh:1,tuxung:0,hai:-1,tuoi:-1,xung:-2};
+const DIEM_HANH={duocsinh:2,hoa:1,sinhra:0,khacnam:0,bikhac:-1};
+function muc(qc,qh){const s=DIEM_CHI[qc]+DIEM_HANH[qh];return s>=4?'daicat':s>=2?'cat':s>=0?'binh':'thantrong'}
+
+const LOI_CHI={
+ tuoi:(n,y)=>`Năm ${y.chi} là năm tuổi của người tuổi ${n.chi}: dễ có thay đổi lớn. Giữ nhịp quen, việc lớn bàn kỹ trước khi làm là năm sẽ thành "đổi vận tốt".`,
+ xung:(n,y)=>`Tuổi ${n.chi} xung với năm ${y.chi}: năm nhiều chuyển động. Thay đổi đúng lúc lại thành cơ hội, chỉ cần cẩn thận đi lại và giữ bình tĩnh.`,
+ tamhop:(n,y)=>`Tuổi ${n.chi} tam hợp với năm ${y.chi}: năm thuận, dễ gặp người giúp. Đừng chủ quan, chăm chỉ đều tay là lộc đến.`,
+ luchop:(n,y)=>`Tuổi ${n.chi} lục hợp với năm ${y.chi}: năm êm, hợp làm nhóm và giữ các mối quan hệ tốt.`,
+ hai:(n,y)=>`Năm ${y.chi} có chút "hại" nhẹ với tuổi ${n.chi}: dễ gặp chuyện thị phi nhỏ. Nói ít, làm chắc là qua.`,
+ tuxung:(n,y)=>`Tuổi ${n.chi} hơi "động" với năm ${y.chi}: có lúc bận rộn, xoay xở nhiều. Sắp việc trước một chút là nhẹ hẳn.`,
+ binh:(n,y)=>`Năm ${y.chi} khá yên với tuổi ${n.chi}: không có biến lớn, hợp làm đều tay và tích lũy.`
+};
+const LOI_HANH={
+ hoa:(hn,hy)=>`Mệnh ${hn} gặp năm ${hy}: bình hòa, cùng nhịp với năm. Hợp giữ việc quen và làm đều tay.`,
+ duocsinh:(hn,hy)=>`Mệnh ${hn} gặp năm ${hy}: được năm "sinh" (${hy} dưỡng ${hn}). Dễ được nâng đỡ, hợp học thêm và phát triển.`,
+ sinhra:(hn,hy)=>`Mệnh ${hn} gặp năm ${hy}: mình "sinh" cho năm (${hn} sinh ${hy}). Hay phải cho đi công sức, đổi lại được quý mến và tin cậy.`,
+ khacnam:(hn,hy)=>`Mệnh ${hn} gặp năm ${hy}: mình "khắc" năm (${hn} chế ${hy}). Làm chủ được việc nhưng vất vả hơn, nên chia việc cho đồng đội.`,
+ bikhac:(hn,hy)=>`Mệnh ${hn} gặp năm ${hy}: năm "khắc" mình (${hy} chế ${hn}). Có lúc áp lực, nên nghỉ ngơi đủ và đừng ôm việc một mình.`
+};
+/* Kho lời quẻ theo mức. {con} = con vật năm tuổi của người đó, {conNam} = con vật của năm */
+const KHO={
+daicat:{ten:['Quẻ Đại Cát · Hoa Nở Đón Xuân','Quẻ Đại Cát · Thuyền Xuôi Gió Thuận','Quẻ Thượng Cát · Đèn Sáng Đường Xa','Quẻ Đại An · Phúc Đến Cửa Nhà','Quẻ Đại Cát · {con} Vàng Gặp Hội'],
+ cv:['Năm thuận, làm nhóm rất hợp. Đồng đội tốt chính là lộc lớn.','Được tin giao việc mới sớm. Chăm chỉ ba tháng đầu năm thì cả năm nhẹ nhàng.','Gặp quý nhân ở chỗ làm. Đừng ngại hỏi, càng hỏi càng giỏi.','Mục tiêu rõ thì đi nhanh. Giữa năm có cơ hội học thêm, nên nắm lấy.','Được ghi nhận vì chăm chỉ, cuối năm có thể được thưởng.'],
+ tc:['Có người âm thầm quý mến. Mở lòng thêm một chút sẽ thấy điều bất ngờ.','Tình cảm ấm dần theo năm, hợp những kế hoạch chung.','Duyên lành, người thương chân thành.','Tình cảm bền vì cả hai cùng cố gắng.'],
+ gd:['Nhà có người đi xa trở về, sum họp vui vẻ.','Bố mẹ khỏe, nhà cửa yên.','Việc lớn trong nhà được giải quyết êm đẹp.','Gia đình đoàn tụ nhiều dịp.']},
+cat:{ten:['Quẻ Cát Tường · Mai Nở Đầu Xuân','Quẻ Trung Cát · Cầu Mới Qua Sông','Quẻ Tiểu Cát · Đèn Nhỏ Sáng Lâu','Quẻ Cát · Suối Trong Đầu Hạ','Quẻ Cát · {con} Nhỏ Học Nghề'],
+ cv:['Học thêm một việc mới ở chỗ làm sẽ có ích về sau.','Có người tin giao thêm việc vào giữa năm. Nhận việc vừa sức, làm cho tròn.','Tiền bạc ổn, chi tiêu có kế hoạch thì cuối năm dư dả.','Xoay xở giỏi, xử lý tình huống khó rất ổn.','Chu đáo, đúng giờ nên được tin tưởng giao việc quan trọng.'],
+ tc:['Duyên đến khi bạn bớt nghĩ ngợi.','Tình cảm nhẹ nhàng, ít sóng gió.','Vui vẻ nhưng nhớ giữ lời hứa.','Cười nhiều thì duyên càng đẹp.'],
+ gd:['Anh chị em hỗ trợ nhau, có việc nhà được giải quyết êm.','Có dịp đi chơi xa cùng gia đình.','Tiết kiệm được một khoản cho gia đình.','Gia đình vui khi bạn về đều.']},
+binh:{ten:['Quẻ Bình An · Vườn Nhỏ Ra Hoa','Quẻ Trung Bình · Nước Chảy Đá Mòn','Quẻ Bình Ổn · Đất Lành Chim Đậu','Quẻ Thượng Bình · Rừng Xanh Gió Mát','Quẻ Bình An · Đường Quen Bước Vững'],
+ cv:['Việc không nhanh nhưng đều. Ghi chép cẩn thận, tránh tranh luận khi đang vội.','Năm tích lũy, làm tốt việc nhỏ sẽ thành việc lớn.','Năm làm đều tay, tích lũy kỹ năng. Cuối năm nhìn lại sẽ thấy mình tiến xa.','Thử việc mới ở mức vừa phải, đừng ôm nhiều cùng lúc.'],
+ tc:['Tình cảm cần lắng nghe hơn là phân bua. Một tin nhắn hỏi han đúng lúc giữ được nhiều điều.','Người thương cần bạn dành thời gian hơn là quà.','Tình cảm yên ả, hợp những buổi hẹn giản dị.','Tình cảm rõ ràng, chân thành.'],
+ gd:['Gia đình bình yên, có dịp giúp đỡ người thân một việc nhỏ.','Nhà cửa ổn, nhớ gọi điện về nhà nhiều hơn.','Để ý giấc ngủ và sức khỏe của chính mình.','Bữa cơm tối đông vui, nhà thêm tiếng cười.']},
+thantrong:{ten:['Quẻ Biến Cát · Đổi Gió Sang Mùa','Quẻ Trung Bình · Giữ Cửa Giữ Lời','Quẻ Bình Cát · Mây Tan Trời Sáng','Quẻ Biến Cát · Qua Đèo Thấy Biển'],
+ cv:['Có thay đổi về ca làm hoặc vị trí. Thay đổi này giúp bạn học thêm, đừng ngại.','Nửa đầu năm vất vả, nửa sau nhẹ hẳn. Kiên nhẫn là chìa khóa.','Dễ hiểu lầm trong lời nói. Nhắn rõ ràng, giữ đúng hẹn là yên.','Việc lớn nên bàn kỹ với quản lý trước khi làm. Chậm mà chắc.'],
+ tc:['Tình cảm có lúc chòng chành, nhưng qua được là bền hơn.','Tình cảm cần tin tưởng. Hỏi thẳng thay vì đoán.','Đừng quyết định lúc đang buồn. Ngủ một giấc rồi hãy nói.'],
+ gd:['Đi lại nhiều, nhớ cẩn thận xe cộ. Gia đình luôn là chỗ dựa.','Gia đình là chỗ dựa vững nhất năm nay.','Gia đình ủng hộ bạn hết lòng.']}
+};
+/* Thần số học: số chủ đạo (giữ 11, 22) và năm cá nhân của năm đang xem */
+const rut=(n,giu)=>{while(n>9&&!(giu&&(n===11||n===22)))n=String(n).split('').reduce((a,b)=>a+ +b,0);return n};
+const soChuDao=(d,m,y)=>{let n=(''+d+m+y).split('').reduce((a,b)=>a+ +b,0);while(n>11&&n!==22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n};
+const namCaNhan=(d,m,nam)=>rut((''+d+m+nam).split('').reduce((a,b)=>a+ +b,0),false);
+/* Số ngẫu nhiên cố định theo (người, năm): mở lại vẫn ra đúng quẻ, sang năm đổi */
+function hat(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%100000)/100000}}
+const lay=(r,a)=>a[Math.floor(r()*a.length)];
+
+/* tuoiAm(d,m,y, toSolar): tuổi âm theo ngày sinh (sinh trước mùng 1 Tết thì tính năm trước). toSolar = AL.toSolar của app */
+function tuoiAm(d,m,y,toSolar){const t=toSolar?toSolar(1,1,y,0):null;const truoc=!!t&&(m<t[1]||(m===t[1]&&d<t[0]));const N=namAm(truoc?y-1:y);return Object.assign(N,{truocTet:truoc})}
+
+/* Quẻ của 1 người cho năm âm lịch `nam`. ngaySinh: 'yyyy-mm-dd'. khoa: mã nhân viên (để quẻ cố định theo người) */
+function que(ngaySinh,nam,khoa,toSolar){
+  const [y,m,d]=String(ngaySinh).split('-').map(Number);
+  const N=tuoiAm(d,m,y,toSolar),Y=namAm(nam);
+  const qc=quanHeChi(N.chi,Y.chi),qh=quanHeHanh(N.hanh,Y.hanh),mc=muc(qc,qh),K=KHO[mc];
+  const r=hat((khoa||ngaySinh)+'|'+nam),thay=s=>s.replace('{con}',CON[N.chi]).replace('{conNam}',CON[Y.chi]);
+  const scd=soChuDao(d,m,y),ncn=namCaNhan(d,m,nam);
+  return {nam:Y,nguoi:N,quanHe:qc,hanh:qh,muc:mc,
+    ten:thay(lay(r,K.ten)),gioi:LOI_CHI[qc](N,Y),loiHanh:LOI_HANH[qh](N.hanh,Y.hanh),
+    cv:lay(r,K.cv),tc:lay(r,K.tc),gd:lay(r,K.gd),soChuDao:scd,namCaNhan:ncn};
+}
+return {namAm,quanHeChi,quanHeHanh,que,tuoiAm,soChuDao,namCaNhan,CON};
+})();
+
+/* Năm âm lịch đang mừng (Tết diễn ra trong năm dương này) và chữ can chi của năm, tự đổi mỗi năm */
+const NAM=()=>+D.homNay.slice(0,4), CANCHI=n=>{const y=QUE_TD.namAm(n);return y.can+' '+y.chi};
+const hoa=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const NAU_SO=v=>'<b style="color:#8B4D32">'+v+'</b>';   // số chủ đạo, năm cá nhân, năm: in đậm màu nâu
+/* Thay chữ năm cố định của bộ lời chúc chung (viết cho 2027) bằng năm hiện tại */
+const doiNam=s=>String(s).replace(/Đinh Mùi/g,CANCHI(NAM())).replace(/2027/g,String(NAM()));
+const canhNam=html=>{const s=String(NAM());let i=0;return html.replace(/>(\d)<\/text>/g,m=>'>'+(s[i++]||'')+'</text>')};
 /* Sửa lỗi bản chung: tổng 10 bị rút thành 1 (không có trong bảng số chủ đạo 2–11, 22) */
 QUE.soChuDao=(d,m,y)=>{let n=(''+d+m+y).split('').reduce((a,b)=>a+ +b,0);while(n>11&&n!==22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n<2?10:n};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3715,28 +3824,39 @@ function bam(ev){const b=ev.target.closest('[data-fx]');if(!b)return;const x=b.d
   if(x==='tiep')tiep();else if(x==='bao')chonBao();else if(x==='chon')moBao(+b.dataset.i);else if(x==='que')que();else if(x==='hs')guiHS()}
 /* ---- các màn ---- */
 function sn(){const t=ten();mo(FX.s(ngau(['banhTang','banhTrai','nguoiBung']))+'<h2>Chúc mừng sinh nhật '+E(t)+'!</h2><p>'+E(ngau(ND.sn).replace(/\{t\}/g,t))+'</p>'+nut('Cảm ơn Jerry ❤','tiep'))}
-function le(L){mo(FX.s(ngau(L.s))+'<h2>'+E(L.t)+'</h2><p>'+E(L.c)+'</p>'+nut('Cảm ơn Jerry ❤','tiep'))}
-function tet(){mo(FX.s(ngau(['de','giadinh']))+'<div class="thoai">'+E(ngau(ND.tetChuc))+'</div><h2 style="color:#B3261E">Xuân Đinh Mùi 2027</h2>'+nut('Cảm ơn Jerry ❤','bao'))}
+function le(L){const c=ngau(L.s);let s=FX.s(c);if(c==='so2027')s=canhNam(s);mo(s+'<h2>'+E(doiNam(L.t))+'</h2><p>'+E(doiNam(L.c))+'</p>'+nut('Cảm ơn Jerry ❤','tiep'))}
+function tet(){const coBao=xemThu||(D.lixi&&D.lixi.mo);   // kế toán tắt hoặc đã qua mùng 10: không có bao, sang thẳng quẻ
+  if(!coBao&&!xemThu)luu('jship_tet_'+NAM(),'1');
+  mo(FX.s(ngau(['de','giadinh']))+'<div class="thoai">'+E(doiNam(ngau(ND.tetChuc)))+'</div><h2 style="color:#B3261E">Xuân '+E(CANCHI(NAM()))+' '+NAM()+'</h2>'+(coBao?nut('Cảm ơn Jerry ❤','bao'):nsOk(D.nv.ngaySinh)?nut('Xem quẻ đầu năm ›','que'):nut('Cảm ơn Jerry ❤','tiep')))}
 function chonBao(){mo('<h2 style="color:#FFE08A">Chọn một bao lì xì may mắn</h2><div class="bao">'+[0,1,2,3,4,5].map(i=>'<button type="button" data-fx="chon" data-i="'+i+'" aria-label="Bao lì xì '+(i+1)+'">'+BAO+'</button>').join('')+'</div><p class="lixi-note">Mỗi người chọn một bao. Đây là quà riêng của <b>bộ phận kế toán</b> dành tặng bạn, không tính vào bảng lương.</p>',true)}
-function luoi(ds,chon){return '<div class="baoKq">'+ds.map((v,j)=>'<div class="bk'+(j===chon?' chon':'')+'" style="--tre:'+(j===chon?150:900+j*140)+'ms"><div class="bkIn"><div class="bkMat">'+BAO+'</div><div class="bkSau">'+(v?'<b>'+(+v).toLocaleString('vi-VN')+'đ</b><span>lì xì</span>':'<b>🌸</b><span>lời chúc</span>')+'</div></div>'+(j===chon?'<i>bao của bạn</i>':'')+'</div>').join('')+'</div>'}
+function luoi(ds,chon,tt){const k=v=>(+v).toLocaleString('vi-VN')+'đ';return '<div class="baoKq">'+ds.map((v,j)=>'<div class="bk'+(j===chon?' chon':'')+'" style="--tre:'+(j===chon?150:900+j*140)+'ms"><div class="bkIn"><div class="bkMat">'+BAO+'</div><div class="bkSau">'+(v?'<b>'+k(Math.abs(v))+'</b><span>lì xì</span>':'<b>🌸</b><span>lời chúc</span>')+'</div></div>'+(j===chon?'<i>bao của bạn</i>':'')+'</div>').join('')+'</div>'}
+/* "2027-02-06 08:10" → "08:10 mùng 1" (ngày âm), không đổi được thì giữ nguyên */
+function lucBao(s){try{const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/);if(!m)return s;const t=AL.toSolar(1,1,+m[1],0),a=new Date(+m[1],+m[2]-1,+m[3]),b=new Date(t[2],t[1]-1,t[0]),n=Math.round((a-b)/864e5)+1;return n>=1&&n<=30?m[4]+' mùng '+n:m[4]+' '+(+m[3])+'/'+(+m[2])}catch(e){return s}}
 function ketQua(r,chon){const tien=r.k==='tien';
   if(!xemThu)luu('jship_tet_'+D.homNay.slice(0,4),'1');
   const ds=Array.isArray(r.ds)&&r.ds.length===6?r.ds:null,c=ds?(r.cu&&r.chon!=null?+r.chon:chon):-1;
   mo('<h2>'+(tien?'May mắn quá!':'Lộc đầu năm')+'</h2>'+(ds?luoi(ds,c):'<div style="font-size:60px">🧧</div>')
     +'<p>'+(tien?'Bạn nhận được lì xì <b style="color:#B3261E;font-size:20px">'+(+r.v).toLocaleString('vi-VN')+'đ</b> từ bộ phận kế toán!':E(ngau(ND.bao.filter(b=>b.k!=='tien')).t))+'</p>'
     +(r.cu?'<p class="fxGhi">Bạn đã mở bao năm nay rồi, đây là kết quả lần trước.</p>':'')
-    +(tien?'<p class="fxGhi">📸 Hãy <b>chụp màn hình</b> này và gửi <b>kế toán trưởng</b> để nhận quà đầu năm nhé.</p>':'')
+    +(tien?'<p class="fxGhi">Kế toán đã có tên bạn trong danh sách nhận lì xì, sẽ chuyển quà cho bạn.</p>':'')
+    +'<p class="fxGhi" style="opacity:.85">'+E((r.ten||D.nv.ten||'')+' · '+(r.ma||D.nv.ma||'')+(r.luc?' · '+lucBao(r.luc):''))+'</p>'
     +(xemThu?'<p class="fxGhi">Đang xem thử: kết quả này không ghi vào sổ lì xì.</p>':'')
     +(nsOk(D.nv.ngaySinh)?nut('Xem quẻ đầu năm ›','que'):nut('Đóng','tiep')))}
 function moBao(i){if(dangMoBao)return;
-  if(xemThu){const ds=[50000,20000,10000,0,0,0].sort(()=>Math.random()-.5);return ketQua(ds[i]?{k:'tien',v:ds[i],ds}:{k:'chuc',ds},i)}
+  if(xemThu){const ds=[10000,10000,20000,20000,50000,0].sort(()=>Math.random()-.5);return ketQua(ds[i]?{k:'tien',v:ds[i],ds}:{k:'chuc',ds},i)}
   dangMoBao=true;mo('<div style="font-size:60px">🧧</div><h2>Đang mở bao…</h2>',true);
   google.script.run.withSuccessHandler(r=>{dangMoBao=false;ketQua(r||{k:'chuc'},i)})
     .withFailureHandler(e=>{dangMoBao=false;mo('<div style="font-size:60px">🧧</div><h2>Chưa mở được bao</h2><p>'+E(loiGon(e))+'</p><p class="fxGhi">Kiểm tra mạng rồi mở lại app, bao vẫn còn chờ bạn.</p>'+nut('Đóng','tiep'))})
     .lxMoBao(doc('jship_token'),i)}
 function que(){const b=String(D.nv.ngaySinh||'').split('-').map(Number);if(b.length<3){tiep();return}
-  const d=b[2],m=b[1],y=b[0],T=QUE.tuoiAm(d,m,y),q=ngau(QUE.ds[T.chi]),hanh=T.mang.split(' ').pop(),scd=QUE.soChuDao(d,m,y),ncn=QUE.namCaNhan(d,m,2027);
-  mo('<div class="que"><h3>'+E(q.ten)+'</h3><p style="text-align:center;margin:0 0 8px"><b>'+E(T.can+' '+T.chi)+' ('+T.nam+') · mệnh '+E(T.mang)+'</b>'+(T.truocTet?'<br><span style="font-size:12px;color:#7A6250">Sinh trước Tết nên tính tuổi năm '+T.nam+'</span>':'')+'</p><p>'+E(QUE.gioi[T.chi])+' '+E(QUE.hanh[hanh])+'</p><p><b>Công việc:</b> '+E(q.cv)+'</p><p><b>Tình cảm:</b> '+E(q.tc)+'</p><p style="margin:0"><b>Gia đình:</b> '+E(q.gd)+'</p><div class="so"><b>Thần số học</b><br>Số chủ đạo của bạn: <b>'+(scd===22?'22/4':scd)+'</b>. '+E(QUE.scd[scd].replace(/^Số [0-9/]+: /,''))+'<br>'+E(QUE.ncn[ncn])+'</div></div><p class="que-note">Quẻ chỉ để vui đầu năm.</p>'+nut('Nhận quẻ, bắt đầu năm mới ✨','tiep'))}
+  const d=b[2],m=b[1],y=b[0],nam=NAM();let Q;
+  {   // app tự viết quẻ theo can chi của năm và tuổi của từng người (từ 2027, chủ app chốt 28/12)
+    const q=QUE_TD.que(D.nv.ngaySinh,nam,D.nv.ma,AL.toSolar);
+    Q={ten:q.ten,can:q.nguoi.can,chi:q.nguoi.chi,namTuoi:q.nguoi.nam,mang:q.nguoi.mang,truocTet:q.nguoi.truocTet,y1:q.gioi+' '+q.loiHanh,cv:q.cv,tc:q.tc,gd:q.gd};
+  }
+  const scd=QUE.soChuDao(d,m,y),ncn=QUE_TD.namCaNhan(d,m,nam);
+  mo('<div class="que"><h3>'+E(Q.ten)+'</h3><p style="text-align:center;margin:0 0 8px"><b>'+E(Q.can+' '+Q.chi)+' ('+Q.namTuoi+') · mệnh '+E(Q.mang)+'</b>'+(Q.truocTet?'<br><span style="font-size:12px;color:#7A6250">Sinh trước Tết nên tính tuổi năm '+Q.namTuoi+'</span>':'')+'</p><p>'+E(Q.y1)+'</p><p><b>Công việc:</b> '+E(Q.cv)+'</p><p><b>Tình cảm:</b> '+E(Q.tc)+'</p><p style="margin:0"><b>Gia đình:</b> '+E(Q.gd)+'</p>'
+    +'<div class="so"><b>Thần số học</b><br>Số chủ đạo của bạn: '+NAU_SO(scd===22?'22/4':scd)+' · '+E(hoa(String(QUE.scd[scd]||'').replace(/^Số [0-9/]+: /,'')))+'<br>Năm '+NAU_SO(nam)+' là năm cá nhân số '+NAU_SO(ncn)+' của bạn · '+E(hoa(String(QUE.ncn[ncn]||'').replace(/^Năm cá nhân số \d+: /,'')))+'</div></div><p class="que-note">Quẻ chỉ để vui đầu năm.</p>'+nut('Nhận quẻ, bắt đầu năm mới ✨','tiep'))}
 /* ---- bắt buộc ngày sinh + SĐT ---- */
 function nsOk(x){if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return false;const y=+x.slice(0,4);return y>=1950&&y<=+D.homNay.slice(0,4)-15}
 function canHS(){const n=D.nv||{};return VAI.indexOf(n.vaiTro)>=0&&(!nsOk(n.ngaySinh)||!n.sdt)&&doc('jship_hsxong')!==String(n.ma)}
@@ -3769,7 +3889,7 @@ function batDau(){
 /* xem thử (chỉ bản THỬ NGHIỆM): 'sn' | 'tet' | 'snle' | mã ngày lễ như '12-24' */
 function thu(k){xemThu=true;const L=ND.le.find(x=>x.k===k);
   if(k==='sn')hang=[],sn();else if(k==='tet')hang=[],tet();else if(k==='snle'){hang=[()=>le(ND.le.find(x=>x.k==='1-1'))];sn()}else if(L){hang=[];le(L)}}
-return {batDau,thu,dsLe:()=>ND.le.map(x=>({k:x.k,d:x.d,t:x.t}))}})();
+return {batDau,thu,AL,dsLe:()=>ND.le.map(x=>({k:x.k,d:x.d,t:x.t}))}})();
 
 /* ===== KẾ TOÁN · CẤP MẬT KHẨU CHO NHÂN VIÊN (tab Quy định, thẻ Tài khoản & mật khẩu) ===== */
 const CMK=(()=>{let mo=false,dang=false;
@@ -3797,6 +3917,69 @@ function ket(r){if(r&&r.chuaCatTS)setTimeout(()=>{try{baoNhanh('Chưa cắt đư
   hop(`<div style="font-size:40px">✅</div><h2 style="margin:6px 0 4px;font-size:19px">Mật khẩu mới của ${esc(r.ten)}</h2><div style="font:800 40px/1.2 'Be Vietnam Pro',system-ui,monospace;letter-spacing:6px;color:#3E2216;background:#FFF1DC;border:2px dashed #E8C77A;border-radius:16px;padding:12px 0;margin:12px 0">${esc(pin.slice(0,3)+' '+pin.slice(3))}</div><p style="font-size:13px;line-height:1.55;color:#8A4B10;background:#FFF1DC;border-radius:12px;padding:9px 12px;text-align:left;margin:0 0 14px">Báo <b>riêng</b> cho bạn ấy (nhắn Zalo riêng hoặc nói trực tiếp). Bạn ấy đăng nhập ở đúng vai của mình, sau đó có thể tự đổi. Mật khẩu cũng đã ghi vào cột PIN trong Google Sheet.</p><div style="display:flex;gap:8px"><button type="button" onclick="CMK.chep('${esc(pin)}')" style="${NUT}border:1.5px solid #D9C4A8;background:#fff;color:#5C3A22">Sao chép</button><button type="button" onclick="CMK.dong();veToi()" style="${NUT}border:0;background:#3E2216;color:#FBF3E8">Xong</button></div>`)}
 function chep(t){const ok=()=>baoNhanh('Đã chép mật khẩu');try{navigator.clipboard.writeText(t).then(ok,()=>{throw 0})}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove();ok()}}
 return {the,bat(){mo=!mo;veToi()},hoi,cap,dong,chep}})();
+
+
+/* ===== KẾ TOÁN · LÌ XÌ TẾT (tab Quy định, thẻ Tài khoản & mật khẩu) · theo bản Bán hàng 27/12 =====
+   - Mục chỉ hiện từ 30 ngày trước Tết đến hết mùng 15. Nhân viên bốc từ mùng 1 đến hết mùng 10.
+   - Bật/tắt; cách chia: Ngẫu nhiên theo suất · Ai cũng như nhau · Chỉ lời chúc. Máy chủ quyết định kết quả. */
+const LXKT=(()=>{let S=null,dang=false,loi='';
+const KIEU=[['suat','Ngẫu nhiên theo suất','6 bao: 5 bao tiền theo số suất + 1 bao lời chúc; hết suất thì bao tiền về mức tối thiểu'],['deu','Ai cũng như nhau','Mỗi người cùng một số tiền'],['chuc','Chỉ lời chúc','Không có tiền']];
+const vnd=n=>(+n||0).toLocaleString('vi-VN')+'đ';
+/* Giống máy chủ (chiaBao_): 5 bao tiền chia theo suất còn lại, mỗi mức còn suất ít nhất 1 bao */
+function chia(ds,o){const c=ds.filter(x=>x.v>0&&x.con>0).sort((a,b)=>a.v-b.v);if(!c.length)return[];const tong=c.reduce((a,x)=>a+x.con,0);
+  const n=c.map(x=>Math.min(x.con,Math.max(1,Math.round(o*x.con/tong))));const sum=()=>n.reduce((a,b)=>a+b,0);
+  while(sum()>o){let k=-1;for(let i=c.length-1;i>=0;i--)if(n[i]>1){k=i;break}if(k<0)for(let i=c.length-1;i>=0;i--)if(n[i]>0){k=i;break}n[k]--}
+  for(let v=0;sum()<o&&v<50;v++){let t=false;for(let i=0;i<c.length&&sum()<o;i++)if(n[i]<c[i].con){n[i]++;t=true}if(!t)break}
+  const kq=[];c.forEach((x,i)=>{for(let j=0;j<n[i];j++)kq.push(x.v)});return kq}
+function moTa(muc,daPhat,tt){const b=chia(muc.map(x=>({v:+x.v||0,con:Math.max(0,(+x.n||0)-((daPhat||{})[x.v]||0))})),5);if(tt)while(b.length<5)b.push(+tt);const dem={};b.forEach(v=>dem[v]=(dem[v]||0)+1);
+  const kk=v=>v>=1000?(v/1000)+'k':vnd(v),cuc=Object.keys(dem).sort((a,b)=>a-b).map(v=>dem[v]+' bao '+kk(+v));return (cuc.length?cuc.join(' · ')+' · ':'')+(6-b.length)+' bao lời chúc'}
+const iso=a=>a[2]+'-'+String(a[1]).padStart(2,'0')+'-'+String(a[0]).padStart(2,'0');
+const cong=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+function mua(){try{const h=D.homNay,y=+h.slice(0,4);if(D.lixi&&D.lixi.thu){const n=D.lixi.nam||y+1;return {nam:n,thu:true}}for(const n of [y,y+1]){const t=LCHUC.AL.toSolar(1,1,n,0);if(!t)continue;const m1=iso(t);if(h>=cong(m1,-30)&&h<=cong(m1,14))return {nam:n,mung1:m1}}}catch(e){}return null}
+function the(){const M=mua();if(!M)return '';
+  return `<div style="border-top:1px solid #F0E4D4;padding-top:10px"><button type="button" onclick="LXKT.mo()" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:0;font:inherit;color:#2B1A10;text-align:left;cursor:pointer"><span style="font-size:22px">🧧</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">Lì xì Tết ${M.nam}</b><span style="font-size:12px;color:#7A6250">Bật/tắt bao lì xì, cách chia, số suất · nhân viên bốc mùng 1 → mùng 10</span></span><span style="font-size:18px;color:#7A6250">›</span></button></div>`}
+function hop(html){let o=document.getElementById('lxktNen');if(!o){o=document.createElement('div');o.id='lxktNen';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.style.cssText='position:fixed;inset:0;z-index:950;background:#F6EBDD;overflow:auto;-webkit-overflow-scrolling:touch';document.body.appendChild(o)}
+  o.innerHTML=`<div style="max-width:480px;margin:0 auto;min-height:100%"><div style="position:sticky;top:0;z-index:2;background:#3E2216;color:#FBF3E8;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px"><button type="button" onclick="LXKT.dong()" aria-label="Đóng" style="width:34px;height:34px;border-radius:10px;border:0;background:#52301F;color:#FBF3E8;font-size:20px;cursor:pointer">‹</button>Lì xì Tết</div><div style="padding:12px 12px 40px;display:flex;flex-direction:column;gap:10px">${html}</div></div>`}
+function dong(){const o=document.getElementById('lxktNen');if(o)o.remove()}
+const the2=(i)=>`<section class="card" style="gap:8px;padding:12px 13px">${i}</section>`;
+const o=(id,v,w,ph)=>`<input id="${id}" inputmode="numeric" value="${v===''||v==null?'':esc(String(v))}" placeholder="${ph||''}" oninput="LXKT.go(this)" style="width:${w||96}px;min-height:38px;border:1px solid #D9C4A8;border-radius:10px;padding:0 9px;font:700 14px 'Be Vietnam Pro',system-ui;text-align:right;background:#fff;color:#2B1A10">`;
+function ve(){if(!S){hop('<div style="padding:30px;text-align:center;color:#7A6250">Đang tải…</div>');return}
+  if(!S.coLich){hop(the2('<b>Chưa tới mùa Tết</b><div style="font-size:12.5px;color:#7A6250">Mục này mở từ 30 ngày trước Tết.</div>'));return}
+  const L=S.lich,dm=(s)=>{const p=s.split('-');return +p[2]+'/'+ +p[1]},daPhat=S.daPhat||{};
+  const tongSuat=S.muc.reduce((a,x)=>a+(+x.n||0),0),tongTien=S.muc.reduce((a,x)=>a+(+x.v||0)*(+x.n||0),0),daChi=(S.daNhan||[]).reduce((a,x)=>a+x.tien,0);
+  let h=the2(`<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-size:15px">Bao lì xì Tết ${L.nam}</b><div style="font-size:12px;color:#7A6250;line-height:1.45;margin-top:2px">Nhân viên bốc từ <b>mùng 1</b> (${dm(L.mung1)}) đến hết <b>mùng 10</b> (${dm(L.hetBoc)}). Mỗi người 1 lần.</div></div>
+    <button type="button" role="switch" aria-checked="${S.bat}" onclick="LXKT.bat()" style="flex:none;width:52px;height:30px;border-radius:15px;border:0;background:${S.bat?'#1F6B3F':'#CDBBA5'};position:relative;cursor:pointer"><span style="position:absolute;top:3px;${S.bat?'right':'left'}:3px;width:24px;height:24px;border-radius:50%;background:#fff"></span></button></div>
+    <div><span class="chip" style="background:${S.bat?'#DDF1E4':'#F1E6D7'};color:${S.bat?'#1F6B3F':'#5C3A22'}">${S.bat?'Đang bật':'Đang tắt'}</span>${S.thu?' <span class="chip" style="background:#FFF1DC;color:#8A4B10">Đang mở bốc thử (LIXI_THU)</span>':''}</div>
+    <div style="font-size:12px;color:#7A6250">Tắt thì nhân viên không thấy bao lì xì, chỉ có lời chúc Tết và quẻ đầu năm.</div>`);
+  h+=the2(`<b style="font-size:14.5px">Cách chia</b><div style="display:flex;flex-direction:column;gap:6px">${KIEU.map(([k,t,g])=>`<button type="button" onclick="LXKT.kieu('${k}')" aria-pressed="${S.kieu===k}" style="display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid ${S.kieu===k?'#3E2216':'#E8D9C5'};background:${S.kieu===k?'#FBF3E8':'#fff'};border-radius:12px;padding:9px 11px;font:inherit;color:#2B1A10;cursor:pointer"><span style="width:18px;height:18px;border-radius:50%;border:2px solid #3E2216;display:grid;place-items:center;flex:none">${S.kieu===k?'<span style="width:9px;height:9px;border-radius:50%;background:#3E2216"></span>':''}</span><span><b style="font-size:13.5px">${t}</b><br><span style="font-size:11.5px;color:#7A6250">${g}</span></span></button>`).join('')}</div>`);
+  if(S.kieu==='suat')h+=the2(`<b style="font-size:14.5px">Mức tiền và số suất</b>
+    <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center;font-size:12.5px"><span style="color:#7A6250;font-size:11px">Mức tiền (đ)</span><span style="color:#7A6250;font-size:11px">Số suất</span><span style="color:#7A6250;font-size:11px">Đã phát</span><span></span>
+    ${S.muc.map((x,i)=>`${o('lxv'+i,x.v,110,'50000')}${o('lxn'+i,x.n,56,'0')}<span style="text-align:center">${daPhat[x.v]||0}</span><button type="button" onclick="LXKT.xoa(${i})" aria-label="Xóa mức" style="border:0;background:transparent;font-size:16px;color:#A3231A;cursor:pointer">✕</button>`).join('')}</div>
+    <button type="button" onclick="LXKT.them()" style="align-self:flex-start;border:1px solid #D9C4A8;border-radius:10px;background:#fff;padding:6px 12px;font:600 12.5px 'Be Vietnam Pro',system-ui;color:#5C3A22;cursor:pointer">+ Thêm mức</button>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[[tongSuat,'suất'],[vnd(tongTien+(+S.toiThieu||0)*S.soNguoi),'tối đa phải chi'],[S.soNguoi,'người được nhận']].map(([v,t])=>`<div style="background:#F9F1E6;border-radius:10px;padding:7px 4px;text-align:center"><b style="display:block;font-size:15px">${v}</b><span style="font-size:10.5px;color:#7A6250">${t}</span></div>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:8px;border-top:1px solid #F0E4D4;padding-top:8px"><span style="flex:1;font-size:13px"><b>Tiền tối thiểu mỗi người</b><br><span style="font-size:11.5px;color:#7A6250">Mức nào hết suất thì bao tiền đó về số này. Để 0 là hết suất thành lời chúc.</span></span>${o('lxtt',S.toiThieu,96,'10000')}</div>
+    <div style="background:#FFF6E8;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5"><b>Mỗi người thấy 6 bao:</b> ${moTa(S.muc,daPhat,S.toiThieu)}${S.toiThieu?'<br>Hết suất thì bao tiền về mức tối thiểu <b>'+vnd(S.toiThieu)+'</b>.':''}</div>
+    <div style="font-size:11.5px;color:#7A6250;line-height:1.45">5 bao tiền chia theo số suất còn lại của từng mức (mức nào còn suất có ít nhất 1 bao), 1 bao lời chúc. Chọn bao nào nhận đúng bao đó; hết suất thì bao đó thành lời chúc.</div>`);
+  if(S.kieu==='deu')h+=the2(`<b style="font-size:14.5px">Số tiền mỗi người</b><div style="display:flex;align-items:center;gap:8px">${o('lxdeu',S.deu,130,'20000')}<span style="font-size:12.5px;color:#7A6250">đ · ${S.soNguoi} người → tối đa ${vnd((+S.deu||0)*S.soNguoi)}</span></div>`);
+  const ds=S.daNhan||[];
+  h+=the2(`<div style="display:flex;align-items:center"><b style="font-size:14.5px;flex:1">Đã nhận (${ds.length})</b><span style="font-size:12px;color:#7A6250">đã chi ${vnd(daChi)}</span></div>${ds.length?ds.map(x=>`<div style="display:flex;gap:8px;font-size:13px;border-top:1px solid #F0E4D4;padding-top:6px"><span style="flex:1">${esc(x.ten||x.ma)} <span style="color:#7A6250;font-size:11.5px">${esc(x.ma)}</span></span><b style="color:${x.tien?'#B3261E':'#7A6250'}">${x.tien?vnd(x.tien):'lời chúc'}</b></div>`).join(''):'<div style="font-size:12.5px;color:#7A6250">Chưa ai mở bao. Danh sách cũng ghi ở trang <b>Lì xì</b> trong Sheet để kế toán chuyển tiền.</div>'}`);
+  h+=`<div id="lxLoi" role="alert" style="font-size:13px;font-weight:600;color:#B3261E;min-height:0">${esc(loi)}</div><button type="button" class="btn bp" onclick="LXKT.luu()" ${dang?'disabled':''} style="min-height:50px;border-radius:14px;font-size:15px">${dang?'Đang lưu…':'Lưu cài đặt'}</button>`;
+  hop(h)}
+function tai(){google.script.run.withSuccessHandler(r=>{S=r;ve()}).withFailureHandler(e=>{hop(the2('<b>Chưa tải được</b><div style="font-size:12.5px;color:#7A6250">'+esc(loiGon(e))+'</div>'))}).ktLayLiXi(doc('jship_token'))}
+function mo(){S=null;loi='';ve();tai()}
+function go(el){const so=+String(el.value).replace(/\D/g,'')||0,id=el.id;
+  if(id==='lxdeu')S.deu=so;else if(id==='lxtt')S.toiThieu=so;else{const i=+id.slice(3);if(id[2]==='v')S.muc[i].v=so;else S.muc[i].n=so}
+  clearTimeout(go.h);go.h=setTimeout(()=>{const a=document.activeElement&&document.activeElement.id;ve();const e=a&&document.getElementById(a);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}},600)}
+function bat(){S.bat=!S.bat;ve()}
+function kieu(k){S.kieu=k;ve()}
+function them(){S.muc.push({v:0,n:1});ve()}
+function xoa(i){S.muc.splice(i,1);ve()}
+function luu(){if(dang)return;loi='';dang=true;ve();
+  google.script.run.withSuccessHandler(r=>{dang=false;S=r;ve();try{baoNhanh('✓ Đã lưu cài đặt lì xì')}catch(e){}})
+    .withFailureHandler(e=>{dang=false;loi=loiGon(e);ve()})
+    .ktLuuLiXi(doc('jship_token'),S.bat,{kieu:S.kieu,deu:S.deu,toiThieu:S.toiThieu,muc:S.muc.filter(x=>x.v>0)})}
+return {the,mo,dong,go,bat,kieu,them,xoa,luu}})();
 
 window.DA_DEN_CUOI=1;
 
