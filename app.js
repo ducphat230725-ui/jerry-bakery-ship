@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261226m
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20261227a
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -113,7 +113,7 @@ function moApp(d){
   hangPhu(); hienMan('manApp'); if(LD.laLD()){GT.tp='nhac';LD.batDau()} else chuyenTab(tab);
 }
 function loiPhien(e){return /phiên|đăng nhập lại|hết hạn/i.test(loiGon(e))}
-function luuD(){clearTimeout(luuD.h);luuD.h=setTimeout(()=>{try{luu('jship_D',JSON.stringify({tk:doc('jship_token'),t:Date.now(),d:D}))}catch(e){}},1500)}
+function luuD(){clearTimeout(luuD.h);luuD.h=setTimeout(()=>{try{luu('jship_D',JSON.stringify({tk:doc('jship_token'),t:Date.now(),d:D},(k,v)=>k==='tuyenShip'?undefined:v))}catch(e){}},1500)}
 function docD(){try{const o=JSON.parse(doc('jship_D')||'null');return o&&o.tk===doc('jship_token')&&o.d&&o.d.nv&&Date.now()-o.t<7*864e5?o.d:null}catch(e){return null}}
 function ghiCN(t){const e=$('hCN');if(e)e.textContent=t}
 function taiTrangChu(){
@@ -3793,7 +3793,7 @@ function cap(ma){if(dang)return;dang=true;const b=document.getElementById('cmkNu
   google.script.run.withSuccessHandler(r=>{dang=false;const x=ds().find(y=>y.ma===ma);if(x)x.tt='co';try{luuD()}catch(e){}ket(r)})
     .withFailureHandler(e=>{dang=false;if(b){b.disabled=false;b.textContent='Cấp mới'}const l=document.getElementById('cmkLoi');if(l)l.textContent=loiGon(e)})
     .ktCapMatKhau(doc('jship_token'),ma)}
-function ket(r){const pin=String(r.pin||'');
+function ket(r){if(r&&r.chuaCatTS)setTimeout(()=>{try{baoNhanh('Chưa cắt được Tuyến ship, vào Tuyến ship bấm Cắt giúp')}catch(e){}},1500);const pin=String(r.pin||'');
   hop(`<div style="font-size:40px">✅</div><h2 style="margin:6px 0 4px;font-size:19px">Mật khẩu mới của ${esc(r.ten)}</h2><div style="font:800 40px/1.2 'Be Vietnam Pro',system-ui,monospace;letter-spacing:6px;color:#3E2216;background:#FFF1DC;border:2px dashed #E8C77A;border-radius:16px;padding:12px 0;margin:12px 0">${esc(pin.slice(0,3)+' '+pin.slice(3))}</div><p style="font-size:13px;line-height:1.55;color:#8A4B10;background:#FFF1DC;border-radius:12px;padding:9px 12px;text-align:left;margin:0 0 14px">Báo <b>riêng</b> cho bạn ấy (nhắn Zalo riêng hoặc nói trực tiếp). Bạn ấy đăng nhập ở đúng vai của mình, sau đó có thể tự đổi. Mật khẩu cũng đã ghi vào cột PIN trong Google Sheet.</p><div style="display:flex;gap:8px"><button type="button" onclick="CMK.chep('${esc(pin)}')" style="${NUT}border:1.5px solid #D9C4A8;background:#fff;color:#5C3A22">Sao chép</button><button type="button" onclick="CMK.dong();veToi()" style="${NUT}border:0;background:#3E2216;color:#FBF3E8">Xong</button></div>`)}
 function chep(t){const ok=()=>baoNhanh('Đã chép mật khẩu');try{navigator.clipboard.writeText(t).then(ok,()=>{throw 0})}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove();ok()}}
 return {the,bat(){mo=!mo;veToi()},hoi,cap,dong,chep}})();
@@ -3882,29 +3882,48 @@ window.DA_DEN_CUOI=1;
   gan();
 }catch(e){}})();
 
-/* ===== Nút Tuyến ship =====
-   Link do máy chủ tạo theo tài khoản (shipper: 'ship'; quản lý, kế toán, lãnh đạo: 'ql'), hạn 24 giờ, không lưu, không ghi nhật ký.
+/* ===== Nút Tuyến ship (bản chung 27/12/2026) =====
+   Vé do máy chủ tạo theo tài khoản: dùng 1 lần, phải mở trong 15 phút. Không lưu vào bộ nhớ máy, không ghi nhật ký.
+   Lấy vé mới: khi mở Trang chủ, khi quay lại app, mỗi 10 phút lúc app đang mở, và ngay sau mỗi lần bấm.
+   Vé đã quá 14 phút hoặc máy chủ trả rỗng thì ẩn nút cho tới khi có vé mới.
    Chỉ hiện ở Trang chủ; ẩn khi đang mở hộp thoại; đang kéo thì thu nhỏ và mờ, dừng kéo thì hiện lại. */
 ;(function(){try{
   var a=document.getElementById('nutTuyen'),tn=document.getElementById('tabNha'),tl=document.getElementById('tabLD');if(!a)return;
   var st=document.createElement('style');
   st.textContent='#nutTuyen{transition:transform .25s ease,opacity .25s ease;transform-origin:50% 100%}#nutTuyen.keo{transform:scale(.72);opacity:.45}#nutTuyen.keo>span:last-child{opacity:0}';
   document.head.appendChild(st);
+  var HAN=14*60*1000, ve={link:'',luc:0,tu:''}, dangLay=false, lanLay=0;
   function coHop(){var ds=document.querySelectorAll('[id$="Nen"]');for(var i=0;i<ds.length;i++){var e=ds[i];if(!e.classList.contains('an')&&getComputedStyle(e).display!=='none')return true}return false}
+  function laLD(){return typeof LD!=='undefined'&&LD.laLD&&LD.laLD()}
   function oTrangChu(){
-    if(typeof LD!=='undefined'&&LD.laLD&&LD.laLD())return !!document.getElementById('choCanhLD')&&tl&&!tl.classList.contains('an');
+    if(laLD())return !!document.getElementById('choCanhLD')&&tl&&!tl.classList.contains('an');
     return tab==='nha';
   }
+  function dangNhap(){try{return !!doc('jship_token')&&typeof D!=='undefined'&&!!D}catch(e){return false}}
+  // Vé mới từ máy chủ (trong dữ liệu trang chủ)
+  function nhanTuD(){try{var l=(typeof D!=='undefined'&&D&&D.tuyenShip)||'';if(l&&l!==ve.tu){ve={link:l,luc:Date.now(),tu:l}}}catch(e){}}
+  function layVe(){
+    if(dangLay||!dangNhap())return;dangLay=true;lanLay=Date.now();
+    google.script.run.withSuccessHandler(function(l){dangLay=false;l=String(l||'');ve={link:l,luc:l?Date.now():0,tu:ve.tu};cn()})
+      .withFailureHandler(function(){dangLay=false})
+      .layVeTuyenShip(doc('jship_token'));
+  }
+  function conHan(){return !!ve.link&&Date.now()-ve.luc<HAN}
   function cn(){try{
-    var link=(typeof D!=='undefined'&&D&&D.tuyenShip)||'',tc=oTrangChu();
-    var ok=!!link&&tc&&!coHop();
-    a.classList.toggle('an',!ok);if(ok)a.href=link;else a.removeAttribute('href');
-    var pad=(!!link&&tc)?'100px':'';
-    if(tn&&tn.style.paddingBottom!==pad&&!(typeof LD!=='undefined'&&LD.laLD&&LD.laLD()))tn.style.paddingBottom=pad;
+    nhanTuD();
+    var tc=oTrangChu(),co=conHan(),ok=co&&tc&&!coHop();
+    a.classList.toggle('an',!ok);if(ok)a.href=ve.link;else a.removeAttribute('href');
+    var pad=(co&&tc)?'100px':'';
+    if(tn&&tn.style.paddingBottom!==pad&&!laLD())tn.style.paddingBottom=pad;
     if(tl){var c=document.getElementById('choCanhLD'),cuoi=tl.lastElementChild;if(cuoi&&c){if(cuoi.style.marginBottom!==(pad?'100px':''))cuoi.style.marginBottom=pad?'100px':''}}
+    // Vé sắp hết (còn dưới 4 phút) hoặc chưa có mà đang ở Trang chủ → lấy vé mới (cách nhau ít nhất 30 giây)
+    if(tc&&!document.hidden&&(!ve.link||Date.now()-ve.luc>10*60*1000)&&Date.now()-lanLay>30000)layVe();
   }catch(e){}}
-  var g1=chuyenTab;chuyenTab=function(){var r=g1.apply(this,arguments);cn();return r};
+  // Bấm nút: vé này đã dùng → ẩn ngay, lấy vé khác cho lần bấm sau
+  a.addEventListener('click',function(){if(!a.getAttribute('href'))return;setTimeout(function(){ve={link:'',luc:0,tu:ve.tu};cn();lanLay=0;layVe()},400)});
+  var g1=chuyenTab;chuyenTab=function(t){var r=g1.apply(this,arguments);if(t==='nha'&&Date.now()-ve.luc>60000)lanLay=0;cn();return r};
   var g2=veHienTai;veHienTai=function(){var r=g2.apply(this,arguments);cn();return r};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){lanLay=0;layVe()}});
   var hen=null;document.addEventListener('scroll',function(){a.classList.add('keo');clearTimeout(hen);hen=setTimeout(function(){a.classList.remove('keo')},350)},true);
   setInterval(cn,500);
 }catch(e){}})();
