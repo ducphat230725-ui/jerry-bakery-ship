@@ -1,4 +1,4 @@
-/* Jerry Ship · giao diện (GitHub Pages) · bản 20261228f
+/* Jerry Ship · giao diện (GitHub Pages) · bản 20270101a
    Dữ liệu ở Google Apps Script, gọi qua cổng Api.gs. */
 const WEB='https:'+String.fromCharCode(47,47);
 
@@ -3810,7 +3810,8 @@ const canhNam=html=>{const s=String(NAM());let i=0;return html.replace(/>(\d)<\/
 QUE.soChuDao=(d,m,y)=>{let n=(''+d+m+y).split('').reduce((a,b)=>a+ +b,0);while(n>11&&n!==22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n<2?10:n};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ngau=a=>a[Math.floor(Math.random()*a.length)];
-const VAI=['shipper','quan_ly'];
+const VAI=['shipper','quan_ly'],VAI_LE=['lanh_dao','ke_toan'];   // lãnh đạo, kế toán: chỉ lời chúc ngày lễ và Tết (không sinh nhật, bao, quẻ)
+const chiLe=()=>VAI_LE.indexOf((D.nv||{}).vaiTro)>=0;
 let hang=[],xemThu=false,dangMoBao=false;
 const khoa=k=>'jship_chuc_'+D.homNay+'_'+k;
 function leNgay(L,y){if(L.am){const r=AL.toSolar(L.am[0],L.am[1],y,0);return r[0]+'/'+r[1]}return L.d}
@@ -3825,9 +3826,9 @@ function bam(ev){const b=ev.target.closest('[data-fx]');if(!b)return;const x=b.d
 /* ---- các màn ---- */
 function sn(){const t=ten();mo(FX.s(ngau(['banhTang','banhTrai','nguoiBung']))+'<h2>Chúc mừng sinh nhật '+E(t)+'!</h2><p>'+E(ngau(ND.sn).replace(/\{t\}/g,t))+'</p>'+nut('Cảm ơn Jerry ❤','tiep'))}
 function le(L){const c=ngau(L.s);let s=FX.s(c);if(c==='so2027')s=canhNam(s);mo(s+'<h2>'+E(doiNam(L.t))+'</h2><p>'+E(doiNam(L.c))+'</p>'+nut('Cảm ơn Jerry ❤','tiep'))}
-function tet(){const coBao=xemThu||(D.lixi&&D.lixi.mo);   // kế toán tắt hoặc đã qua mùng 10: không có bao, sang thẳng quẻ
+function tet(){const coBao=!chiLe()&&(xemThu||(D.lixi&&D.lixi.mo));   // kế toán tắt hoặc đã qua mùng 10: không có bao, sang thẳng quẻ
   if(!coBao&&!xemThu)luu('jship_tet_'+NAM(),'1');
-  mo(FX.s(ngau(['de','giadinh']))+'<div class="thoai">'+E(doiNam(ngau(ND.tetChuc)))+'</div><h2 style="color:#B3261E">Xuân '+E(CANCHI(NAM()))+' '+NAM()+'</h2>'+(coBao?nut('Cảm ơn Jerry ❤','bao'):nsOk(D.nv.ngaySinh)?nut('Xem quẻ đầu năm ›','que'):nut('Cảm ơn Jerry ❤','tiep')))}
+  mo(FX.s(ngau(['de','giadinh']))+'<div class="thoai">'+E(doiNam(ngau(ND.tetChuc)))+'</div><h2 style="color:#B3261E">Xuân '+E(CANCHI(NAM()))+' '+NAM()+'</h2>'+(chiLe()?nut('Cảm ơn Jerry ❤','tiep'):coBao?nut('Cảm ơn Jerry ❤','bao'):nsOk(D.nv.ngaySinh)?nut('Xem quẻ đầu năm ›','que'):nut('Cảm ơn Jerry ❤','tiep')))}
 function chonBao(){mo('<h2 style="color:#FFE08A">Chọn một bao lì xì may mắn</h2><div class="bao">'+[0,1,2,3,4,5].map(i=>'<button type="button" data-fx="chon" data-i="'+i+'" aria-label="Bao lì xì '+(i+1)+'">'+BAO+'</button>').join('')+'</div><p class="lixi-note">Mỗi người chọn một bao. Đây là quà riêng của <b>bộ phận kế toán</b> dành tặng bạn, không tính vào bảng lương.</p>',true)}
 function luoi(ds,chon,tt){const k=v=>(+v).toLocaleString('vi-VN')+'đ';return '<div class="baoKq">'+ds.map((v,j)=>'<div class="bk'+(j===chon?' chon':'')+'" style="--tre:'+(j===chon?150:900+j*140)+'ms"><div class="bkIn"><div class="bkMat">'+BAO+'</div><div class="bkSau">'+(v?'<b>'+k(Math.abs(v))+'</b><span>lì xì</span>':'<b>🌸</b><span>lời chúc</span>')+'</div></div>'+(j===chon?'<i>bao của bạn</i>':'')+'</div>').join('')+'</div>'}
 /* "2027-02-06 08:10" → "08:10 mùng 1" (ngày âm), không đổi được thì giữ nguyên */
@@ -3875,11 +3876,11 @@ function guiHS(){const ns=n=>document.getElementById(n),n=D.nv,v1=ns('hsNs')?ns(
 /* ---- tự mở khi vào app ---- */
 function donCu(){try{const pre=(window.JSHIP_PRE||'')+'jship_chuc_',nay=pre+D.homNay;for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf(pre)===0&&k.indexOf(nay)!==0)localStorage.removeItem(k)}}catch(e){}}
 function batDau(){
-  if(!D||!D.nv||VAI.indexOf(D.nv.vaiTro)<0||document.getElementById('fxChuc'))return;
+  if(!D||!D.nv||(VAI.indexOf(D.nv.vaiTro)<0&&!chiLe())||document.getElementById('fxChuc'))return;
   if(canHS())return moHS();
   xemThu=false;donCu();
   const h=D.homNay,y=+h.slice(0,4),m=+h.slice(5,7),d=+h.slice(8),ds=[],da=k=>doc(khoa(k));
-  if(nsOk(D.nv.ngaySinh)&&D.nv.ngaySinh.slice(5)===h.slice(5)&&!da('sn'))ds.push(()=>{luu(khoa('sn'),'1');sn()});
+  if(!chiLe()&&nsOk(D.nv.ngaySinh)&&D.nv.ngaySinh.slice(5)===h.slice(5)&&!da('sn'))ds.push(()=>{luu(khoa('sn'),'1');sn()});
   /* Tết âm lịch: hiện 1 lần/năm, vào lần mở app đầu tiên từ mùng 1 đến rằm tháng Giêng.
      Các dịp khác: chỉ đúng ngày, qua ngày là thôi. */
   const iso=a=>a[2]+'-'+String(a[1]).padStart(2,'0')+'-'+String(a[0]).padStart(2,'0'),t1=AL.toSolar(1,1,y,0),t15=AL.toSolar(15,1,y,0);
