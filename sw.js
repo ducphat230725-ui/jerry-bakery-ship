@@ -1,8 +1,8 @@
-/* Jerry Ship · lưu giao diện trên máy để mở app là chạy ngay (bản 20270101a)
+/* Jerry Ship · lưu giao diện trên máy để mở app là chạy ngay (bản 20270102a)
    - Giao diện (index.html, app.js, …) lấy từ bộ nhớ máy trước, rồi ngầm tải bản mới về cho lần mở sau.
    - KHÔNG đụng tới dữ liệu: mọi lệnh gửi máy chủ Apps Script đi thẳng như cũ. */
-const KHO = 'jship-20270101a';
-const TEP = ['./', './index.html', './app.js?v=20270101a', './ketnoi.js?v=20270101a', './cauhinh.js?v=20270101a', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
+const KHO = 'jship-20270102a';
+const TEP = ['./', './index.html', './app.js?v=20270102a', './ketnoi.js?v=20270102a', './cauhinh.js?v=20270102a', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(KHO).then(c => Promise.all(TEP.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
